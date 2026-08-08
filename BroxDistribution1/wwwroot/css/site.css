@@ -796,6 +796,77 @@ main {
   letter-spacing: 0.05em;
 }
 
+.developer-signature {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 0.95rem;
+  color: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.035);
+  text-decoration: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+}
+
+.developer-signature__spark {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--warm-gold);
+  box-shadow: 0 0 0 rgba(255, 87, 34, 0.45);
+  animation: developerPulse 2.4s ease-out infinite;
+}
+
+.developer-signature__brand {
+  color: var(--pure-white);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.developer-signature__arrow {
+  color: var(--warm-gold);
+  font-size: 0.85rem;
+  transition: transform 0.3s ease;
+}
+
+.developer-signature:hover,
+.developer-signature:focus-visible {
+  color: var(--pure-white);
+  border-color: rgba(255, 87, 34, 0.55);
+  background: rgba(255, 87, 34, 0.1);
+  transform: translateY(-2px);
+}
+
+.developer-signature:hover .developer-signature__arrow,
+.developer-signature:focus-visible .developer-signature__arrow {
+  transform: translate(2px, -2px);
+}
+
+.developer-signature:focus-visible {
+  outline: 2px solid var(--warm-gold);
+  outline-offset: 4px;
+}
+
+@keyframes developerPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 87, 34, 0.45); }
+  70%, 100% { box-shadow: 0 0 0 0.55rem rgba(255, 87, 34, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .developer-signature,
+  .developer-signature__arrow,
+  .developer-signature__spark {
+    animation: none;
+    transition: none;
+  }
+}
+
 .divider-gold {
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--light-gray), transparent);
