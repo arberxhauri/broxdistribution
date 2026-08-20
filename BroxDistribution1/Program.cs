@@ -30,6 +30,10 @@ builder.Services.AddHttpClient<IEmailService, EmailService>();
 builder.Services.AddSingleton<AdminRepository>();
 builder.Services.AddSingleton<WineRepository>();
 builder.Services.AddSingleton<ContactRepository>();
+builder.Services.AddSingleton<BlockedClientRepository>();
+
+// Contact form spam protection
+builder.Services.AddSingleton<SpamGuard>();
 
 // Configure SMTP Settings
 builder.Services.Configure<GraphMailSettings>(builder.Configuration.GetSection("GraphMail"));
@@ -137,7 +141,7 @@ async Task SeedInitialData(IServiceProvider services)
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword("sZI6pk</t:742qDw"),
                 CreatedAt = DateTime.Now
             });
-            Console.WriteLine("✅ Admin user created! Username: admin, Password: Admin@123");
+            Console.WriteLine("✅ Admin user created! Username: admin");
         }
         else
         {

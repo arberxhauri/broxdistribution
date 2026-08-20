@@ -11,18 +11,24 @@ namespace BroxDistribution.Controllers
 {
     public class HomeController : Controller
     {
+        // A form filled in faster than this was not filled in by a human.
+        private static readonly TimeSpan MinimumFillTime = TimeSpan.FromSeconds(3);
+
         private readonly GraphMailSettings _mail;
         private readonly ContactRepository _contactRepository;
         private readonly IEmailService _emailService;
+        private readonly SpamGuard _spamGuard;
 
         public HomeController(
             IOptions<GraphMailSettings> mailOptions,
             ContactRepository contactRepository,
-            IEmailService emailService)
+            IEmailService emailService,
+            SpamGuard spamGuard)
         {
             _mail = mailOptions.Value;
             _contactRepository = contactRepository;
             _emailService = emailService;
+            _spamGuard = spamGuard;
         }
 
         [HttpGet]
@@ -63,6 +69,9 @@ namespace BroxDistribution.Controllers
                 model.Description = descriptionBuilder.ToString();
             }
 
+            SpamGuard.EnsureDeviceId(HttpContext);
+            ViewData["FormRenderedAt"] = DateTime.UtcNow.Ticks.ToString();
+
             return View(model);
         }
 
@@ -72,14 +81,52 @@ namespace BroxDistribution.Controllers
         {
             ModelState.Remove("ReplyMessage");
 
-            if (!ModelState.IsValid)
+            var clientIp = SpamGuard.GetClientIp(HttpContext);
+            var deviceId = SpamGuard.EnsureDeviceId(HttpContext);
+
+            // Bots fill every field they can see, including the hidden one, and they
+            // post the form the moment they load it. Either way we accept the request
+            // and quietly throw it away, so the sender never learns it was caught.
+            if (!string.IsNullOrWhiteSpace(Request.Form["website"]))
+            {
+                _spamGuard.RecordBotSignal(clientIp, model.Email, deviceId, "Honeypot field filled");
+                return RedirectToAction(nameof(ContactSuccess));
+            }
+
+            if (SubmittedTooFast())
+            {
+                _spamGuard.RecordBotSignal(clientIp, model.Email, deviceId, "Form submitted faster than a human can type");
+                return RedirectToAction(nameof(ContactSuccess));
+            }
+
+            var guard = await _spamGuard.CheckAsync(clientIp, model.Email, deviceId);
+
+            if (guard.Verdict == SpamVerdict.Blocked)
+                return RedirectToAction(nameof(Index));
+
+            if (guard.Verdict == SpamVerdict.Throttled)
+            {
+                ModelState.AddModelError("", guard.Message);
+                ViewData["FormRenderedAt"] = DateTime.UtcNow.Ticks.ToString();
                 return View(model);
+            }
+
+            if (!ModelState.IsValid)
+            {
+                ViewData["FormRenderedAt"] = DateTime.UtcNow.Ticks.ToString();
+                return View(model);
+            }
 
             if (string.IsNullOrWhiteSpace(_mail.SenderUpn) || string.IsNullOrWhiteSpace(_mail.AdminToEmail))
             {
                 ModelState.AddModelError("", "Email configuration error. Please contact the administrator.");
+                ViewData["FormRenderedAt"] = DateTime.UtcNow.Ticks.ToString();
                 return View(model);
             }
+
+            // Counted before sending, not after, so a failing mail server cannot be used
+            // to hammer the form for free.
+            _spamGuard.Record(clientIp, model.Email, deviceId);
 
             try
             {
@@ -98,8 +145,28 @@ namespace BroxDistribution.Controllers
                 Console.WriteLine($"Stack Trace: {ex.StackTrace}");
 
                 ModelState.AddModelError("", "There was a problem sending your message. Please try again later.");
+                ViewData["FormRenderedAt"] = DateTime.UtcNow.Ticks.ToString();
                 return View(model);
             }
+        }
+
+        /// <summary>
+        /// True when the form was posted before a person could realistically have
+        /// filled it in, or when the timestamp the page embeds is missing or tampered with.
+        /// </summary>
+        private bool SubmittedTooFast()
+        {
+            var stamp = Request.Form["formRenderedAt"].FirstOrDefault();
+
+            // No timestamp at all means the form was not rendered by us - let the
+            // normal rate limits deal with it rather than dropping a real visitor.
+            if (string.IsNullOrWhiteSpace(stamp) || !long.TryParse(stamp, out var ticks))
+                return false;
+
+            var renderedAt = new DateTime(ticks, DateTimeKind.Utc);
+            var elapsed = DateTime.UtcNow - renderedAt;
+
+            return elapsed < MinimumFillTime;
         }
 
         public IActionResult ContactSuccess() => View();

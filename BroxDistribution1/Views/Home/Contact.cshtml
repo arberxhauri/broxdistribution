@@ -80,6 +80,15 @@
                 <form asp-action="Contact" method="post">
                     @Html.AntiForgeryToken()
 
+                    <!-- Spam trap: hidden from people, irresistible to bots. Must stay empty. -->
+                    <div aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;height:0;overflow:hidden;">
+                        <label for="website">Leave this field empty</label>
+                        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" value="" />
+                    </div>
+
+                    <!-- When this page was served, used to reject instant submissions -->
+                    <input type="hidden" name="formRenderedAt" value="@(ViewData["FormRenderedAt"] ?? DateTime.UtcNow.Ticks.ToString())" />
+
                     <!-- Hidden fields for wine information -->
                     @if (hasWineInfo)
                     {
