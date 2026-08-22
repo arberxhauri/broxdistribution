@@ -18,17 +18,27 @@ namespace BroxDistribution.Controllers
         private readonly ContactRepository _contactRepository;
         private readonly IEmailService _emailService;
         private readonly SpamGuard _spamGuard;
+        private readonly TurnstileVerifier _turnstile;
 
         public HomeController(
             IOptions<GraphMailSettings> mailOptions,
             ContactRepository contactRepository,
             IEmailService emailService,
-            SpamGuard spamGuard)
+            SpamGuard spamGuard,
+            TurnstileVerifier turnstile)
         {
             _mail = mailOptions.Value;
             _contactRepository = contactRepository;
             _emailService = emailService;
             _spamGuard = spamGuard;
+            _turnstile = turnstile;
+        }
+
+        /// <summary>Values every render of the contact form needs.</summary>
+        private void PrepareContactForm()
+        {
+            ViewData["FormRenderedAt"] = DateTime.UtcNow.Ticks.ToString();
+            ViewData["TurnstileSiteKey"] = _turnstile.IsEnabled ? _turnstile.SiteKey : "";
         }
 
         [HttpGet]
@@ -70,7 +80,7 @@ namespace BroxDistribution.Controllers
             }
 
             SpamGuard.EnsureDeviceId(HttpContext);
-            ViewData["FormRenderedAt"] = DateTime.UtcNow.Ticks.ToString();
+            PrepareContactForm();
 
             return View(model);
         }
@@ -107,26 +117,37 @@ namespace BroxDistribution.Controllers
             if (guard.Verdict == SpamVerdict.Throttled)
             {
                 ModelState.AddModelError("", guard.Message);
-                ViewData["FormRenderedAt"] = DateTime.UtcNow.Ticks.ToString();
+                PrepareContactForm();
                 return View(model);
             }
 
             if (!ModelState.IsValid)
             {
-                ViewData["FormRenderedAt"] = DateTime.UtcNow.Ticks.ToString();
+                PrepareContactForm();
+                return View(model);
+            }
+
+            // Cloudflare Turnstile, when configured. Invisible to real visitors, but a
+            // script driving the form cannot produce a valid token.
+            var turnstileToken = Request.Form[TurnstileVerifier.FormFieldName].FirstOrDefault();
+            if (!await _turnstile.VerifyAsync(turnstileToken, clientIp))
+            {
+                _spamGuard.RecordBotSignal(clientIp, model.Email, deviceId, "Failed Turnstile verification");
+                ModelState.AddModelError("", "We could not verify that you are a real visitor. Please reload the page and try again.");
+                PrepareContactForm();
                 return View(model);
             }
 
             if (string.IsNullOrWhiteSpace(_mail.SenderUpn) || string.IsNullOrWhiteSpace(_mail.AdminToEmail))
             {
                 ModelState.AddModelError("", "Email configuration error. Please contact the administrator.");
-                ViewData["FormRenderedAt"] = DateTime.UtcNow.Ticks.ToString();
+                PrepareContactForm();
                 return View(model);
             }
 
             // Counted before sending, not after, so a failing mail server cannot be used
             // to hammer the form for free.
-            _spamGuard.Record(clientIp, model.Email, deviceId);
+            await _spamGuard.RecordAsync(clientIp, model.Email, deviceId);
 
             try
             {
@@ -145,7 +166,7 @@ namespace BroxDistribution.Controllers
                 Console.WriteLine($"Stack Trace: {ex.StackTrace}");
 
                 ModelState.AddModelError("", "There was a problem sending your message. Please try again later.");
-                ViewData["FormRenderedAt"] = DateTime.UtcNow.Ticks.ToString();
+                PrepareContactForm();
                 return View(model);
             }
         }

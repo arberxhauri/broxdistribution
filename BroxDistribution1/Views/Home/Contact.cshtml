@@ -4,6 +4,7 @@
     ViewData["Title"] = "Contact Us";
     Layout = "~/Views/Shared/_Layout.cshtml";
     var hasWineInfo = !string.IsNullOrEmpty(Model?.WineName);
+    var turnstileSiteKey = ViewData["TurnstileSiteKey"] as string;
 }
 @{
     ViewData["Title"] = "Contact Brox Distribution | Wine Orders & Support";
@@ -136,6 +137,12 @@
                             <textarea asp-for="Description" class="form-control" rows="8" placeholder="Tell us about your requirements..."></textarea>
                             <span asp-validation-for="Description" class="text-danger small"></span>
                         </div>
+                        @if (!string.IsNullOrEmpty(turnstileSiteKey))
+                        {
+                            <div class="col-12">
+                                <div class="cf-turnstile" data-sitekey="@turnstileSiteKey" data-theme="auto"></div>
+                            </div>
+                        }
                         <div class="col-12">
                             <button type="submit" class="btn btn-wine btn-lg w-100">
                                 <i class="bi bi-send me-2"></i>Send Message
@@ -143,6 +150,10 @@
                         </div>
                     </div>
                 </form>
+                @if (!string.IsNullOrEmpty(turnstileSiteKey))
+                {
+                    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                }
             </div>
         </div>
 

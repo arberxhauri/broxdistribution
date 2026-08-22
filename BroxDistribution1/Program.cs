@@ -31,12 +31,17 @@ builder.Services.AddSingleton<AdminRepository>();
 builder.Services.AddSingleton<WineRepository>();
 builder.Services.AddSingleton<ContactRepository>();
 builder.Services.AddSingleton<BlockedClientRepository>();
+builder.Services.AddSingleton<SubmissionLogRepository>();
 
 // Contact form spam protection
 builder.Services.AddSingleton<SpamGuard>();
 
 // Configure SMTP Settings
 builder.Services.Configure<GraphMailSettings>(builder.Configuration.GetSection("GraphMail"));
+
+// Cloudflare Turnstile - inert until SiteKey and SecretKey are supplied
+builder.Services.Configure<TurnstileSettings>(builder.Configuration.GetSection("Turnstile"));
+builder.Services.AddHttpClient<TurnstileVerifier>();
 
 var app = builder.Build();
 

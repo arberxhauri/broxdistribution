@@ -45,14 +45,78 @@ namespace BroxDistribution1.Services
         private const int MaxTrackedClients = 5000;
 
         private readonly BlockedClientRepository _blockedRepository;
+        private readonly SubmissionLogRepository _submissionLog;
         private readonly ConcurrentDictionary<string, ClientActivity> _activity = new();
         private readonly SemaphoreSlim _blockLock = new(1, 1);
+        private readonly SemaphoreSlim _loadLock = new(1, 1);
 
         private HashSet<string>? _blockedKeys;
+        private bool _historyLoaded;
 
-        public SpamGuard(BlockedClientRepository blockedRepository)
+        public SpamGuard(BlockedClientRepository blockedRepository, SubmissionLogRepository submissionLog)
         {
             _blockedRepository = blockedRepository;
+            _submissionLog = submissionLog;
+        }
+
+        /// <summary>
+        /// Replays the submissions from disk into memory the first time the guard is
+        /// used after a restart, so an idle spin-down does not hand every spammer a
+        /// clean slate.
+        /// </summary>
+        private async Task EnsureHistoryLoadedAsync()
+        {
+            if (_historyLoaded)
+                return;
+
+            await _loadLock.WaitAsync();
+            try
+            {
+                if (_historyLoaded)
+                    return;
+
+                var cutoff = DateTime.UtcNow - DayWindow;
+                var recent = await _submissionLog.GetSince(cutoff);
+
+                foreach (var record in recent)
+                {
+                    var activity = _activity.GetOrAdd(record.Key, _ => new ClientActivity());
+                    lock (activity)
+                    {
+                        activity.Submissions.Add(record.At);
+                        if (activity.LastAt is null || record.At > activity.LastAt)
+                            activity.LastAt = record.At;
+                    }
+                }
+
+                _historyLoaded = true;
+                Console.WriteLine($"🛡️ Spam guard replayed {recent.Count} submission(s) from the last 24h");
+
+                await PruneLogAsync(cutoff);
+            }
+            catch (Exception ex)
+            {
+                // A damaged log must not take the contact form down - carry on with
+                // an empty history rather than throwing on every request.
+                _historyLoaded = true;
+                Console.WriteLine($"❌ Could not replay submission log: {ex.Message}");
+            }
+            finally
+            {
+                _loadLock.Release();
+            }
+        }
+
+        private async Task PruneLogAsync(DateTime cutoff)
+        {
+            var all = await _submissionLog.GetAllAsync();
+            var stale = all.Where(r => r.At < cutoff).ToList();
+
+            foreach (var record in stale)
+                await _submissionLog.DeleteAsync(record.Id);
+
+            if (stale.Count > 0)
+                Console.WriteLine($"🧹 Pruned {stale.Count} expired submission record(s)");
         }
 
         /// <summary>
@@ -61,6 +125,8 @@ namespace BroxDistribution1.Services
         /// </summary>
         public async Task<SpamCheckResult> CheckAsync(string ip, string? email, string? deviceId)
         {
+            await EnsureHistoryLoadedAsync();
+
             var keys = BuildKeys(ip, email, deviceId);
 
             if (await IsBlockedAsync(keys))
@@ -110,8 +176,8 @@ namespace BroxDistribution1.Services
             return SpamCheckResult.Allow();
         }
 
-        /// <summary>Records a submission that was actually accepted and sent.</summary>
-        public void Record(string ip, string? email, string? deviceId)
+        /// <summary>Records a submission that was actually accepted, in memory and on disk.</summary>
+        public async Task RecordAsync(string ip, string? email, string? deviceId)
         {
             var now = DateTime.UtcNow;
 
@@ -123,6 +189,16 @@ namespace BroxDistribution1.Services
                     activity.Prune(now);
                     activity.Submissions.Add(now);
                     activity.LastAt = now;
+                }
+
+                try
+                {
+                    await _submissionLog.AddAsync(new SubmissionRecord { Key = key, At = now });
+                }
+                catch (Exception ex)
+                {
+                    // Losing a record only weakens the limit, it must not fail the request.
+                    Console.WriteLine($"❌ Could not persist submission for {key}: {ex.Message}");
                 }
             }
 
