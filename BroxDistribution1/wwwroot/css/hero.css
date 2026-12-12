@@ -1,0 +1,200 @@
+/* ---------- Home hero: arch photo beside the copy ----------
+   Colours are fixed, not theme-dependent, so the hero reads the same in light and dark mode.
+   Motion is CSS only. Everything is visible at rest; animations only add movement, and
+   prefers-reduced-motion switches them all off. */
+
+.brox .hero-a {
+    --hero-a-bg: #f5f3ef;
+    --hero-a-ink: #141414;
+    --hero-a-muted: #4a4742;
+    --hero-a-accent: #d2400a;
+    --hero-a-accent-text: #b03508;
+    --hero-a-line: #e4e1db;
+    --hero-a-arch-radius: 360px 360px 24px 24px;
+    --hero-a-offset: 22px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    min-height: min(calc(100svh - var(--nav-height)), 940px);
+    padding: clamp(40px, 6vh, 72px) 0 clamp(48px, 7vh, 80px);
+    background: var(--hero-a-bg);
+    color: var(--hero-a-ink);
+}
+
+.brox .hero-a-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(40px, 5vw, 72px);
+    align-items: center;
+}
+
+.brox .hero-a-copy { min-width: 0; }
+
+.brox .hero-a .kicker { color: var(--hero-a-accent-text); margin-bottom: 22px; }
+
+.brox .hero-a-title {
+    margin: 0 0 22px;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(2.5rem, 4.6vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: var(--hero-a-ink);
+}
+
+.brox .hero-a-tagline {
+    margin: 0 0 22px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.3rem, 2vw, 1.75rem);
+    color: var(--hero-a-accent-text);
+}
+.brox .hero-a-tagline em { color: var(--hero-a-ink); }
+
+.brox .hero-a .lead {
+    max-width: 34em;
+    margin: 0 0 34px;
+    font-size: clamp(1rem, 1.3vw, 1.125rem);
+    line-height: 1.6;
+    color: var(--hero-a-muted);
+}
+
+.brox .hero-a .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 34px; }
+.brox .hero-a .btn-secondary { color: var(--hero-a-ink); border-color: var(--hero-a-ink); background: transparent; }
+.brox .hero-a .btn-secondary:hover { background: var(--hero-a-ink); border-color: var(--hero-a-ink); color: var(--hero-a-bg); }
+
+/* The facts sit under a hairline; an accent line "pours" across it once the copy has arrived. */
+.brox .hero-a-facts {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    margin: 0;
+    padding: 20px 0 0;
+    list-style: none;
+    font-size: 0.875rem;
+    color: var(--hero-a-muted);
+}
+.brox .hero-a-facts::before,
+.brox .hero-a-facts::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+}
+.brox .hero-a-facts::before { background: var(--hero-a-line); }
+.brox .hero-a-facts::after {
+    height: 1.5px;
+    background: var(--hero-a-accent);
+    transform-origin: left center;
+    animation: hero-a-pour 1.4s cubic-bezier(0.6, 0, 0.2, 1) 1.6s both;
+}
+.brox .hero-a-facts li { display: inline-flex; align-items: center; gap: 10px; }
+.brox .hero-a-facts i { color: var(--hero-a-accent-text); }
+
+/* ----- Media: outlined arch with the photo inside ----- */
+.brox .hero-a-media {
+    position: relative;
+    order: 2;
+    height: min(74vh, 700px);
+    min-height: 460px;
+}
+
+.brox .hero-a-outline {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid var(--hero-a-accent);
+    border-radius: var(--hero-a-arch-radius);
+    transform: translate(var(--hero-a-offset), var(--hero-a-offset));
+    pointer-events: none;
+    animation: hero-a-outline-in 0.9s ease 1.3s both;
+}
+
+.brox .hero-a-arch {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--hero-a-arch-radius);
+    background: #0f0b09;
+    animation: hero-a-arch-reveal 1.4s cubic-bezier(0.7, 0, 0.2, 1) 0.1s both;
+}
+
+/* A light sheen crosses the arch once, like light across glass. */
+.brox .hero-a-arch::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 38%, rgba(255, 235, 210, 0.28) 50%, transparent 62%);
+    transform: translateX(-100%);
+    animation: hero-a-sheen 1.8s cubic-bezier(0.4, 0, 0.2, 1) 1.5s both;
+}
+
+/* The photo drifts and pulls back as the hero scrolls away. Without scroll-linked
+   animation support it simply stays at rest. */
+.brox .hero-a-photo {
+    position: absolute;
+    inset: 0;
+    animation: hero-a-dolly linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+}
+.brox .hero-a-photo picture { display: block; height: 100%; }
+.brox .hero-a-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% center;
+    animation: hero-a-settle 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+}
+
+/* ----- Copy rises in sequence ----- */
+.brox .hero-a .hero-a-rise {
+    animation: hero-a-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(0.2s + var(--i, 0) * 0.12s);
+}
+
+/* ----- Phone: the arch leads, copy follows beneath it ----- */
+@media (max-width: 899.98px) {
+    .brox .hero-a {
+        --hero-a-offset: 12px;
+        display: block;
+        min-height: 0;
+        padding: 20px 0 56px;
+    }
+    .brox .hero-a-grid { display: flex; flex-direction: column; gap: 28px; }
+    .brox .hero-a-media { order: -1; width: 100%; height: min(66svh, 620px); min-height: 400px; }
+    .brox .hero-a-title { font-size: clamp(2.2rem, 10.4vw, 2.9rem); }
+    .brox .hero-a-facts { gap: 10px 20px; }
+    .brox .hero-a .actions > a { flex: 1 1 100%; justify-content: center; text-align: center; }
+}
+
+@keyframes hero-a-rise { from { opacity: 0; transform: translateY(22px); } }
+@keyframes hero-a-arch-reveal {
+    from { clip-path: inset(100% 0 0 0 round var(--hero-a-arch-radius)); }
+    to { clip-path: inset(0 0 0 0 round var(--hero-a-arch-radius)); }
+}
+@keyframes hero-a-outline-in {
+    from { opacity: 0; transform: translate(0, 0); }
+    to { opacity: 1; transform: translate(var(--hero-a-offset), var(--hero-a-offset)); }
+}
+@keyframes hero-a-settle { from { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes hero-a-sheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes hero-a-pour { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes hero-a-dolly {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(0, -10%, 0) scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brox .hero-a *,
+    .brox .hero-a *::before,
+    .brox .hero-a *::after { animation: none !important; }
+    .brox .hero-a-arch::after,
+    .brox .hero-a-facts::after { display: none; }
+}

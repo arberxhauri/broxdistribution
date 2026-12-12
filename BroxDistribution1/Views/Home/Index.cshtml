@@ -4,40 +4,39 @@
     var producers = Model?.Producers ?? Array.Empty<ProducerSummary>();
 }
 
-<section class="hero" aria-labelledby="hero-title">
-    <div class="hero-scene" aria-hidden="true">
-        <picture>
-            <source srcset="~/images/banner.webp" type="image/webp" />
-            <img src="~/images/banner.png" alt="" width="1536" height="1024" fetchpriority="high" decoding="async" />
-        </picture>
-        <span class="hero-glow hero-glow-a"></span>
-        <span class="hero-glow hero-glow-b"></span>
-        <span class="hero-shade"></span>
-        <span class="hero-grain"></span>
-    </div>
-    <svg class="hero-ring" aria-hidden="true" focusable="false"><use href="#glass-ring" /></svg>
+<section class="hero-a" aria-labelledby="hero-title">
+    <div class="container-x hero-a-grid">
+        <div class="hero-a-media" aria-hidden="true">
+            <div class="hero-a-outline"></div>
+            <div class="hero-a-arch">
+                <div class="hero-a-photo">
+                    <picture>
+                        <source srcset="~/images/banner.webp" type="image/webp" />
+                        <img src="~/images/banner.png" alt="" width="1536" height="1024" fetchpriority="high" decoding="async" />
+                    </picture>
+                </div>
+            </div>
+        </div>
 
-    <div class="container-x hero-inner">
-        <div class="hero-copy">
-            <p class="kicker hero-rise" style="--i: 0">Italian wine distributor · London</p>
-            <h1 id="hero-title" class="hero-title-seo hero-rise" style="--i: 1">Italian Wine Distribution for UK Hospitality and Retail</h1>
-            <p class="hero-tagline hero-rise" style="--i: 2">Delivered with care. <em>Poured with intention.</em></p>
-            <p class="lead hero-rise" style="--i: 3">
+        <div class="hero-a-copy">
+            <p class="kicker hero-a-rise" style="--i: 0">Italian wine distributor · London</p>
+            <h1 id="hero-title" class="hero-a-title hero-a-rise" style="--i: 1">Italian Wine Distribution for UK Hospitality and Retail</h1>
+            <p class="hero-a-tagline hero-a-rise" style="--i: 2">Delivered with care. <em>Poured with intention.</em></p>
+            <p class="lead hero-a-rise" style="--i: 3">
                 We supply restaurants, hotels, cafés and retailers across the UK with Tuscan and Italian wines
                 from family producers, with one account manager and reliable delivery.
             </p>
-            <div class="actions hero-rise" style="--i: 4">
+            <div class="actions hero-a-rise" style="--i: 4">
                 <a href="/wines" class="btn-primary">View our wines <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                 <a href="/contact" class="btn-secondary" data-track="quote_request" data-track-label="home-hero">Open a trade account</a>
             </div>
+            <ul class="hero-a-facts hero-a-rise" style="--i: 5">
+                <li><i class="bi bi-geo-alt" aria-hidden="true"></i>Based in London</li>
+                <li><i class="bi bi-truck" aria-hidden="true"></i>Delivering across the UK</li>
+                <li><i class="bi bi-shop" aria-hidden="true"></i>HoReCa and retail</li>
+            </ul>
         </div>
-        <ul class="hero-facts hero-rise" style="--i: 5">
-            <li><i class="bi bi-geo-alt" aria-hidden="true"></i>Based in London</li>
-            <li><i class="bi bi-truck" aria-hidden="true"></i>Delivering across the UK</li>
-            <li><i class="bi bi-shop" aria-hidden="true"></i>HoReCa and retail</li>
-        </ul>
     </div>
-    <a class="hero-scroll" href="#our-services" aria-label="Scroll to our services"><span></span></a>
 </section>
 
 <section id="our-services" class="section section-stone has-decor">
