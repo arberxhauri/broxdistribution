@@ -27,18 +27,6 @@ namespace BroxDistribution
                 .WithMany()
                 .HasForeignKey(t => t.AdminId)
                 .OnDelete(DeleteBehavior.Cascade);
-
-            // Seed admin user (username: admin, password: Admin@123)
-            modelBuilder.Entity<Admin>().HasData(
-                new Admin
-                {
-                    Id = 1,
-                    Username = "admin",
-                    Email = "admin@broxdistribution.com",
-                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@123"),
-                    CreatedAt = DateTime.Now
-                }
-            );
         }
     }
 }

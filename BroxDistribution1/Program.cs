@@ -159,22 +159,7 @@ async Task SeedInitialData(IServiceProvider services)
         var admins = await adminRepo.GetAllAsync();
         Console.WriteLine($"👤 Found {admins.Count()} existing admins");
         
-        if (!admins.Any())
-        {
-            Console.WriteLine("👤 Adding admin user...");
-            await adminRepo.AddAsync(new Admin
-            {
-                Username = "admin",
-                Email = "admin@broxdistribution.com",
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword("sZI6pk</t:742qDw"),
-                CreatedAt = DateTime.Now
-            });
-            Console.WriteLine("✅ Admin user created! Username: admin");
-        }
-        else
-        {
-            Console.WriteLine("ℹ️ Admin already exists, skipping...");
-        }
+        await AdminSeeder.SeedAsync(adminRepo, scopedServices.GetRequiredService<IConfiguration>());
         
         var wineRepo = scopedServices.GetRequiredService<WineRepository>();
         
