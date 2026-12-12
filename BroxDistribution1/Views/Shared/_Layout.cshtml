@@ -1,11 +1,26 @@
-﻿@using Microsoft.AspNetCore.Http.Extensions
+@using Microsoft.AspNetCore.Http.Extensions
 @using Microsoft.AspNetCore.Mvc.TagHelpers
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+    <script>
+        // Apply the saved or system theme before first paint, so the page never flashes the wrong colours.
+        (function () {
+            var theme = "light";
+            try {
+                var saved = localStorage.getItem("brox-theme");
+                theme = saved === "light" || saved === "dark"
+                    ? saved
+                    : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            } catch (e) { /* storage blocked: fall back to light */ }
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
 
     <title>@(ViewData["Title"] ?? "Brox Distribution")</title>
 
@@ -32,8 +47,10 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.12.0/font/bootstrap-icons.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
-    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+    <link rel="stylesheet" href="~/css/brox.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ambience.css" asp-append-version="true" />
 
     <!-- Default favicon (fallback) -->
     <link rel="icon" href="~/favicon-light.ico" type="image/x-icon" sizes="any">
@@ -47,92 +64,132 @@
           media="(prefers-color-scheme: light)">
 
 </head>
-<body>
-<header>
-    <!-- FIXED POSITION navbar - overlays content from beginning -->
-    <nav class="navbar navbar-expand-lg navbar-wine navbar-light bg-light navbar-fixed-top shadow-sm">
-    <div class="container">
-            <a class="navbar-brand brand-serif" asp-controller="Home" asp-action="Index">
-                <img style="width: 150px !important; height: auto; max-width: 150px; display: block; margin: 0 auto;"
-                     src="~/lib/Images/logo.png"
-                     alt="Brox Distribution Logo"/>
-            </a>
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    string ActiveIf(bool isActive) => isActive ? "is-active" : "";
+}
+<body class="brox">
+<a class="skip-link" href="#main">Skip to main content</a>
 
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+@* Background: soft washes in wine colours drift behind every page; a wine page tints them its own colour. *@
+<div class="ambience @(ViewData["PageTone"] as string)" aria-hidden="true">
+    <span class="wash wash-1"></span>
+    <span class="wash wash-2"></span>
+    <span class="wash wash-3"></span>
+    <span class="wash wash-4"></span>
+</div>
 
-            <div class="collapse navbar-collapse" id="nav">
-                <div class="navbar-nav ms-auto">
-                    <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
-                    <a class="nav-link" asp-controller="Products" asp-action="Index">Our Wines</a>
-                    <a class="nav-link" asp-controller="Home" asp-action="Contact">Contact</a>
-                </div>
-            </div>
+@* Drawings reused as background details: a wine-glass ring stain and a vine with grapes. *@
+<svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+        <filter id="stain-edge" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
+            <feDisplacementMap in="SourceGraphic" scale="7" />
+        </filter>
+        <symbol id="glass-ring" viewBox="0 0 240 240">
+            <g filter="url(#stain-edge)" fill="none" stroke="currentColor">
+                <circle cx="120" cy="120" r="91" stroke-width="14" opacity="0.13" />
+                <circle cx="120" cy="120" r="98" stroke-width="3.4" opacity="0.85" />
+                <path d="M52 82a98 98 0 0 1 112-58" stroke-width="2" opacity="0.5" transform="translate(12 8)" />
+            </g>
+            <circle cx="216" cy="198" r="6" fill="currentColor" opacity="0.5" filter="url(#stain-edge)" />
+            <circle cx="229" cy="216" r="2.6" fill="currentColor" opacity="0.4" />
+        </symbol>
+        <symbol id="vine" viewBox="0 0 320 170">
+            <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path pathLength="1" d="M8 40C68 28 118 60 170 50S262 18 312 42" />
+                <path pathLength="1" d="M150 54c6 14-4 26-14 22c-8-4-4-14 4-12" />
+                <path pathLength="1" d="M92 44l4 18" />
+                <path pathLength="1" d="M96 62C80 60 62 70 64 86C52 90 52 108 66 112C64 128 82 136 94 128C100 140 116 140 120 128C134 134 148 122 142 108C156 102 152 84 138 82C140 68 116 58 96 62Z" />
+                <path pathLength="1" d="M97 64l5 64M99 92 70 84M100 100 70 112M101 96l39-12M101 104l35 16" />
+                <path pathLength="1" d="M272 40C262 26 270 10 286 14C298 18 300 32 290 40C284 44 276 44 272 40ZM272 40l16-22" />
+                <path pathLength="1" d="M210 42c4 12 2 20 4 30" />
+                <circle pathLength="1" cx="186" cy="82" r="9" /><circle pathLength="1" cx="204" cy="82" r="9" />
+                <circle pathLength="1" cx="222" cy="82" r="9" /><circle pathLength="1" cx="240" cy="82" r="9" />
+                <circle pathLength="1" cx="195" cy="98" r="9" /><circle pathLength="1" cx="213" cy="98" r="9" />
+                <circle pathLength="1" cx="231" cy="98" r="9" /><circle pathLength="1" cx="204" cy="114" r="9" />
+                <circle pathLength="1" cx="222" cy="114" r="9" /><circle pathLength="1" cx="213" cy="130" r="9" />
+            </g>
+        </symbol>
+    </defs>
+</svg>
+<header class="site-nav">
+    <nav class="container-x" aria-label="Main">
+        <a class="brand-logo" asp-controller="Home" asp-action="Index" aria-label="Brox Distribution home">
+            <img class="logo-for-light" src="~/lib/Images/logo.png" alt="Brox Distribution" width="128" height="44" />
+            <img class="logo-for-dark" src="~/lib/Images/white-logo.png" alt="" width="128" height="44" aria-hidden="true" />
+        </a>
+
+        <div class="nav-end">
+        <ul class="nav-links" id="site-menu">
+            <li><a class="@ActiveIf(currentController == "Home" && currentAction == "Index")" asp-controller="Home" asp-action="Index">Home</a></li>
+            <li><a class="@ActiveIf(currentController == "Products")" asp-controller="Products" asp-action="Index">Our wines</a></li>
+            <li><a class="@ActiveIf(currentController == "Home" && currentAction == "Contact")" asp-controller="Home" asp-action="Contact">Contact</a></li>
+            <li><a class="btn-primary nav-cta" asp-controller="Home" asp-action="Contact">Request a quote</a></li>
+        </ul>
+
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch to dark mode">
+            <i class="bi bi-moon" aria-hidden="true"></i>
+            <i class="bi bi-sun" aria-hidden="true"></i>
+        </button>
+
+        <button class="icon-button nav-toggle" type="button" aria-controls="site-menu" aria-expanded="false" aria-label="Open menu">
+            <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
         </div>
     </nav>
 </header>
 
-<!-- Add top padding to prevent main content from being hidden under navbar -->
-<main>
+<main id="main">
     @RenderBody()
 </main>
 
-<footer class="footer-wine py-5">
-    <div class="container">
-        <div class="divider-gold mb-4"></div>
-        <div class="row align-items-center gy-4 text-center text-md-start">
-            <div class="col-md-6">
-                    <img class="m-0" style="width: 150px !important; height: auto; max-width: 150px; display: block; margin: 0 auto;"
-                         src="~/lib/Images/white-logo.png"
-                         alt="Brox Distribution Logo"/>
-                <p class="text-muted small mb-0">&copy; @DateTime.Now.Year • Copyright Brox Distribution</p>
+<footer class="site-footer has-decor">
+    <svg class="decor vine vine-footer" aria-hidden="true" focusable="false"><use href="#vine" /></svg>
+    <svg class="decor ring ring-footer" aria-hidden="true" focusable="false"><use href="#glass-ring" /></svg>
+    <div class="container-x">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <img src="~/lib/Images/white-logo.png" alt="Brox Distribution" width="128" height="44" loading="lazy" />
+                <p>Wine distribution for hotels, restaurants, cafés and retailers across the UK.</p>
             </div>
-            <div class="col-md-6 d-flex justify-content-center justify-content-md-end">
-                <a class="developer-signature"
-                   href="https://4cs.al/"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   aria-label="Developed by 4CS — visit 4cs.al">
-                    <span class="developer-signature__spark" aria-hidden="true"></span>
-                    <span class="developer-signature__label">Developed by</span>
-                    <span class="developer-signature__brand">4CS</span>
-                    <i class="bi bi-arrow-up-right developer-signature__arrow" aria-hidden="true"></i>
-                </a>
+            <div>
+                <h2>Explore</h2>
+                <ul class="footer-links">
+                    <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li><a asp-controller="Products" asp-action="Index">Our wines</a></li>
+                    <li><a asp-controller="Home" asp-action="Contact">Contact</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>Contact</h2>
+                <ul class="footer-links">
+                    <li><a href="mailto:info@broxdistribution.co.uk">info@broxdistribution.co.uk</a></li>
+                    <li><a href="tel:+447899313864">+44 7899 313864</a></li>
+                    <li>London, England</li>
+                </ul>
+            </div>
+            <div>
+                <h2>Hours</h2>
+                <ul class="footer-links">
+                    <li>Mon–Fri, 9:00–18:00</li>
+                    <li>Sat, 10:00–14:00</li>
+                    <li>Sun, closed</li>
+                </ul>
             </div>
         </div>
-        <div class="divider-gold mt-4"></div>
+
+        <div class="footer-bottom">
+            <p>&copy; @DateTime.Now.Year Brox Distribution</p>
+            <a class="developer-signature" href="https://4cs.al/" target="_blank" rel="noopener noreferrer" aria-label="Developed by 4CS — visit 4cs.al">
+                Developed by <strong>4CS</strong> <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </a>
+        </div>
     </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-<script>
-    // Navbar scroll effect (optional enhancement)
-    const navbar = document.querySelector('.navbar-wine');
-    window.addEventListener('scroll', () => {
-        if (window.pageYOffset > 50) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
-    });
-
-    // Scroll reveal animations
-    const revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('revealed');
-                revealObserver.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll('.section-card, .glass-card, .wine-card, .feature-card').forEach(el => {
-        el.classList.add('scroll-reveal');
-        revealObserver.observe(el);
-    });
-</script>
+<script src="~/js/site.js" asp-append-version="true"></script>
 
 <script type="application/ld+json">
     {

@@ -14,24 +14,33 @@ namespace BroxDistribution.Controllers
         // A form filled in faster than this was not filled in by a human.
         private static readonly TimeSpan MinimumFillTime = TimeSpan.FromSeconds(3);
 
+        // How many wines the home page shows under "From the collection".
+        private const int FeaturedWineCount = 4;
+
         private readonly GraphMailSettings _mail;
         private readonly ContactRepository _contactRepository;
         private readonly IEmailService _emailService;
         private readonly SpamGuard _spamGuard;
         private readonly TurnstileVerifier _turnstile;
+        private readonly WineRepository _wineRepository;
+        private readonly ILogger<HomeController> _logger;
 
         public HomeController(
             IOptions<GraphMailSettings> mailOptions,
             ContactRepository contactRepository,
             IEmailService emailService,
             SpamGuard spamGuard,
-            TurnstileVerifier turnstile)
+            TurnstileVerifier turnstile,
+            WineRepository wineRepository,
+            ILogger<HomeController> logger)
         {
             _mail = mailOptions.Value;
             _contactRepository = contactRepository;
             _emailService = emailService;
             _spamGuard = spamGuard;
             _turnstile = turnstile;
+            _wineRepository = wineRepository;
+            _logger = logger;
         }
 
         /// <summary>Values every render of the contact form needs.</summary>
@@ -42,7 +51,7 @@ namespace BroxDistribution.Controllers
         }
 
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             ViewData["Title"] = "Premium Wine Distribution in Albania | Brox Distribution";
             ViewData["MetaDescription"] =
@@ -51,7 +60,25 @@ namespace BroxDistribution.Controllers
             ViewData["OgDescription"] =
                 "Expert wine distribution for hotels, restaurants and retail. Discover exceptional wines from world-renowned estates.";
             ViewData["OgType"] = "website";
-            return View();
+            return View(await LoadFeaturedWinesAsync());
+        }
+
+        /// <summary>
+        /// Newest active wines for the home page. The section is optional, so a failure to read
+        /// the catalogue hides it rather than breaking the page.
+        /// </summary>
+        private async Task<IReadOnlyList<Wine>> LoadFeaturedWinesAsync()
+        {
+            try
+            {
+                var wines = await _wineRepository.GetActiveWinesAsync();
+                return wines.OrderByDescending(w => w.Id).Take(FeaturedWineCount).ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Could not load featured wines for the home page");
+                return Array.Empty<Wine>();
+            }
         }
 
         [HttpGet]

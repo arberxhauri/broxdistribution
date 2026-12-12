@@ -1,168 +1,109 @@
+@using BroxDistribution.Helpers
 @model BroxDistribution.Models.Wine
 
 @{
     ViewData["Title"] = Model?.Name ?? "Wine Details";
     Layout = "~/Views/Shared/_Layout.cshtml";
+
+    List<Dictionary<string, string>>? tastingNotes = null;
+    if (!string.IsNullOrEmpty(Model?.TastingNotesJson))
+    {
+        try
+        {
+            tastingNotes = System.Text.Json.JsonSerializer.Deserialize<List<Dictionary<string, string>>>(Model.TastingNotesJson);
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // Malformed notes from the admin editor: show the page without the profile section.
+            tastingNotes = null;
+        }
+    }
+    var tone = WineTone.CssClassFor(Model?.Category);
+    ViewData["PageTone"] = tone;
+    var isSparkling = tone == "tone-sparkling";
+    var profileRows = tastingNotes?
+        .Where(n => n.ContainsKey("label") && n.ContainsKey("value"))
+        .ToList() ?? new List<Dictionary<string, string>>();
 }
 
-<div class="container" style="padding: 60px 0 100px; padding-top: 150px">
-    <a asp-action="Index" class="btn btn-outline-gold mb-4">
-        <i class="bi bi-arrow-left me-2"></i>Back to Portfolio
-    </a>
+<section class="detail has-decor @tone">
+    <svg class="decor ring ring-detail" aria-hidden="true" focusable="false"><use href="#glass-ring" /></svg>
+    <svg class="decor vine vine-detail" aria-hidden="true" focusable="false"><use href="#vine" /></svg>
+    <div class="container-x">
+        <a asp-action="Index" class="back-link"><i class="bi bi-arrow-left" aria-hidden="true"></i>All wines</a>
 
-    <div class="row g-5">
-        <!-- Image Section -->
-        <div class="col-lg-5">
-            <div class="product-image-wrapper">
+        <div class="detail-grid @tone">
+            <div class="detail-media">
                 @if (!string.IsNullOrEmpty(Model.ImageUrl))
                 {
-                    <img src="@Model.ImageUrl" class="product-image" alt="@Model.Name" />
+                    <img src="@Model.ImageUrl" alt="@Model.Name" />
                 }
                 else
                 {
-                    <div class="product-image-placeholder">
-                        <i class="bi bi-wine-glass"></i>
-                    </div>
+                    <span class="bottle-placeholder" aria-hidden="true"></span>
+                }
+                @if (isSparkling)
+                {
+                    <partial name="_Bubbles" />
                 }
             </div>
-        </div>
 
-        <!-- Details Section -->
-        <div class="col-lg-7">
-            <div class="glass-card p-5">
-                <!-- Badges -->
-                <div class="d-flex flex-wrap gap-2 mb-4">
-                    @if (!string.IsNullOrEmpty(Model.Category))
-                    {
-                        <span class="badge badge-gold px-3 py-2" style="font-size: 0.8rem;">
-                            <i class="bi bi-tag me-1"></i>@Model.Category
-                        </span>
-                    }
-                    @if (!string.IsNullOrEmpty(Model.Country))
-                    {
-                        <span class="badge badge-wine px-3 py-2" style="font-size: 0.8rem;">
-                            <i class="bi bi-geo-alt me-1"></i>@Model.Country
-                        </span>
-                    }
+            <div>
+                <p class="kicker"><span class="swatch @tone" aria-hidden="true"></span>@string.Join(" · ", new[] { Model.Category, Model.Country }.Where(v => !string.IsNullOrEmpty(v)))</p>
+                <h1>@Model.Name</h1>
+                <p class="detail-brand">@Model.Brand</p>
+
+                <dl class="facts">
+                    <div class="facts-row"><dt>Grape</dt><dd>@(!string.IsNullOrEmpty(Model.Grape) ? Model.Grape : "N/A")</dd></div>
                     @if (!string.IsNullOrEmpty(Model.Region))
                     {
-                        <span class="badge badge-wine px-3 py-2" style="font-size: 0.8rem;">@Model.Region</span>
+                        <div class="facts-row"><dt>Region</dt><dd>@Model.Region</dd></div>
                     }
-                </div>
-
-                <!-- Title -->
-                <h1 class="display-4 brand-serif mb-2" style="font-weight: 400;">@Model.Name</h1>
-                <p class="fs-4 text-muted mb-4" style="font-weight: 400;">@Model.Brand</p>
-
-                <!-- Specifications Grid -->
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <div class="spec-card">
-                            <div class="spec-label">
-                                <i class="bi bi-droplet me-1"></i>Grape Variety
-                            </div>
-                            <div class="spec-value">
-                                @(!string.IsNullOrEmpty(Model.Grape) ? Model.Grape : "N/A")
-                            </div>
-                        </div>
-                    </div>
                     @if (Model.Year > 0)
                     {
-                        <div class="col-md-3">
-                            <div class="spec-card">
-                                <div class="spec-label">
-                                    <i class="bi bi-calendar3 me-1"></i>Vintage
-                                </div>
-                                <div class="spec-value">
-                                    @Model.Year
-                                </div>
-                            </div>
-                        </div>   
+                        <div class="facts-row"><dt>Vintage</dt><dd>@Model.Year</dd></div>
                     }
-                    <div class="col-md-3">
-                        <div class="spec-card">
-                            <div class="spec-label">
-                                <i class="bi bi-percent me-1"></i>ABV
-                            </div>
-                            <div class="spec-value">@Model.AlcoholPercentage%</div>
-                        </div>
-                    </div>
-                </div>
+                    <div class="facts-row"><dt>Alcohol</dt><dd>@Model.AlcoholPercentage%</dd></div>
+                </dl>
 
-                <!-- CTA Section - Below Specifications -->
-                <div class="text-center">
-                    <p class="text-muted mb-4" style="font-size: 1.05rem;">
-                        Interested in this wine? Request pricing and availability information
-                    </p>
-                    <a asp-controller="Home" 
-                       asp-action="Contact" 
+                <div class="detail-cta">
+                    <a asp-controller="Home"
+                       asp-action="Contact"
                        asp-route-wine="@Model.Name"
                        asp-route-brand="@Model.Brand"
                        asp-route-category="@Model.Category"
                        asp-route-year="@Model.Year"
                        asp-route-country="@Model.Country"
-                       class="btn btn-wine btn-lg" style="padding: 18px 50px;">
-                        <i class="bi bi-envelope me-2"></i>Request Quote
+                       class="btn-primary">
+                        Request a quote
                     </a>
+                    <small>Pricing and availability on request</small>
                 </div>
 
-                <div class="divider-gold mb-5"></div>
-
-                <!-- Description -->
                 @if (!string.IsNullOrEmpty(Model.Description))
                 {
-                    <div class="mb-5">
-                        <h4 class="brand-serif mb-3" style="font-size: 1.8rem; font-weight: 400;">
-                            <i class="bi bi-journal-text me-2" style="color: var(--warm-gold);"></i>
-                            Tasting Notes
-                        </h4>
-                        <div class="tasting-note">
-                            <p class="mb-0" style="font-size: 1.05rem; line-height: 1.8; color: var(--charcoal);">@Model.Description</p>
-                        </div>
+                    <div class="detail-block">
+                        <h2>Tasting notes</h2>
+                        <blockquote class="tasting-note @tone">@Model.Description</blockquote>
                     </div>
                 }
-                
-                <!-- Detailed Tasting Notes -->
-                @if (!string.IsNullOrEmpty(Model.TastingNotesJson))
+
+                @if (profileRows.Any())
                 {
-                    try
-                    {
-                        var tastingNotes = System.Text.Json.JsonSerializer.Deserialize<List<Dictionary<string, string>>>(Model.TastingNotesJson);
-                        if (tastingNotes != null && tastingNotes.Any())
-                        {
-                            <div class="mb-4">
-                                <h4 class="brand-serif mb-4" style="font-size: 1.8rem; font-weight: 400;">
-                                    <i class="bi bi-clipboard-data me-2" style="color: var(--warm-gold);"></i>
-                                    Wine Profile
-                                </h4>
-                                <div class="row g-3">
-                                    @foreach (var note in tastingNotes)
-                                    {
-                                        <div class="col-12">
-                                            <div class="spec-card">
-                                                <div class="spec-label" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;">
-                                                    <i class="bi bi-check-circle me-1" style="color: var(--warm-gold); font-size: 0.9rem;"></i>
-                                                    @note["label"]
-                                                </div>
-                                                <div class="spec-value" style="font-size: 1rem; font-weight: 400; color: var(--charcoal); line-height: 1.6;">
-                                                    @note["value"]
-                                                </div>
-                                            </div>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                        }
-                    }
-                    catch
-                    {
-                        <!-- Silently fail if JSON parsing fails -->
-                    }
+                    <div class="detail-block">
+                        <h2>Profile</h2>
+                        <dl class="facts">
+                            @foreach (var note in profileRows)
+                            {
+                                <div class="facts-row"><dt>@note["label"]</dt><dd>@note["value"]</dd></div>
+                            }
+                        </dl>
+                    </div>
                 }
             </div>
         </div>
     </div>
-</div>
+</section>
 
 <script type="application/ld+json">
 {

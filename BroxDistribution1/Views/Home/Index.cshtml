@@ -1,206 +1,142 @@
-﻿@{
+@using BroxDistribution.Helpers
+@model IReadOnlyList<BroxDistribution.Models.Wine>
+@{
     ViewData["Title"] = "Brox Distribution";
     Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var featuredWines = Model ?? Array.Empty<BroxDistribution.Models.Wine>();
 }
 
-<style>
-    .hero-wine {
-        position: relative;
-        min-height: 100vh;
-        background: linear-gradient(135deg, rgba(20,10,5,0.8) 0%, rgba(40,20,10,0.9) 100%);
-        display: flex;
-        align-items: center;
-        overflow: hidden;
-    }
-
-    .hero-background {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-image: url('images/banner.png');
-        background-size: cover;
-        background-position: center;
-        background-attachment: fixed;
-        z-index: -2;
-    }
-
-    .hero-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(135deg, rgba(139,69,19,0.6) 0%, rgba(25,10,5,0.85) 50%, rgba(139,69,19,0.4) 100%);
-        z-index: -1;
-    }
-
-    @@media (max-width: 768px) {
-    .hero-background {
-        background-attachment: scroll;
-    }
-
-    .hero-wine .container {
-        padding-top: 120px;
-        padding-bottom: 100px;
-    }
-
-    .hero-wine h1 {
-        font-size: 3rem !important;
-        line-height: 1.1;
-        margin-bottom: 30px !important;
-    }
-
-    .hero-wine .lead {
-        font-size: 1.1rem !important;
-        margin-bottom: 40px !important;
-    }
-
-    .hero-wine .btn-lg {
-        padding: 16px 40px !important;
-        font-size: 1rem;
-    }
-
-    .badge-gold {
-        font-size: 0.65rem !important;
-        padding: 8px 20px !important;
-    }
-    }
-
-    @@keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(40px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    .scroll-reveal {
-        opacity: 0;
-        transform: translateY(40px);
-        transition: all 0.8s ease-out;
-    }
-
-    .scroll-reveal.visible {
-        opacity: 1;
-        transform: translateY(0);
-    }
-</style>
-
-<!-- Hero Section -->
-<section class="hero-wine">
-    <div class="hero-background">
-        <div class="hero-overlay"></div>
-    </div>
-
-    <div class="container position-relative">
-        <div class="row align-items-center" style="min-height: 85vh;">
-            <div class="col-12 text-center">
-                <!-- Badge hidden on mobile only -->
-                <div class="mb-3 mb-md-5 d-none d-md-block" style="animation: fadeInUp 0.8s ease-out;">
-                    <span class="badge badge-gold">PREMIUM WINE DISTRIBUTION</span>
-                </div>
-
-                <!-- Full original headline - always visible -->
-                <h1 class="mb-3 mb-md-4" style="animation: fadeInUp 0.8s ease-out 0.1s both;">
-                    Delivered with Care<br/>
-                    <span class="text-gradient">Poured with Intention</span>
-                </h1>
-
-                <!-- Lead: hidden ONLY on tiny phones -->
-                <p class="lead mx-auto mb-4 mb-md-5 d-sm-block" style="padding: 0 20%;animation: fadeInUp 0.8s ease-out 0.2s both;">
-                    A bottle is not just wine. It's the taste of time, place, and purpose. We move more than wine; we move moments, memory, and meaning - rooted in heritage, delivered with care, and poured with intention.
-                </p>
-
-
-                <!-- Buttons: responsive width + sizing -->
-                <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center align-items-center w-100" style="animation: fadeInUp 0.8s ease-out 0.3s both;">
-                    <a asp-controller="Products" asp-action="Index" class="btn btn-wine btn-lg hero-btn flex-fill flex-sm-auto">
-                        Collection
-                    </a>
-                    <a asp-controller="Home" asp-action="Contact" class="btn btn-outline-primary btn-lg hero-btn flex-fill flex-sm-auto">
-                        Contact Us
-                    </a>
-                </div>
+<section class="hero has-decor">
+    <svg class="decor ring ring-hero" aria-hidden="true" focusable="false"><use href="#glass-ring" /></svg>
+    <svg class="decor ring ring-hero-small" aria-hidden="true" focusable="false"><use href="#glass-ring" /></svg>
+    <div class="container-x hero-grid">
+        <div>
+            <p class="kicker">Wine distribution · London</p>
+            <h1>Delivered with care. Poured with intention.</h1>
+            <p class="lead">
+                We supply hotels, restaurants, cafés and retailers across the UK with wines chosen for
+                their character, their story and the people who will drink them.
+            </p>
+            <div class="actions">
+                <a asp-controller="Products" asp-action="Index" class="btn-primary">View our wines</a>
+                <a asp-controller="Home" asp-action="Contact" class="btn-secondary">Contact us</a>
             </div>
-
+            <ul class="hero-facts">
+                <li>Based in London</li>
+                <li>Delivering across the UK</li>
+                <li>HoReCa and retail</li>
+            </ul>
         </div>
+        <figure class="hero-image">
+            <img src="~/images/banner.png" alt="Bottles of red wine and two filled glasses on an oak barrel" width="1536" height="1024" />
+        </figure>
     </div>
 </section>
 
-<!-- Services Section -->
-<section style="padding: 120px 0; background: var(--soft-cream);">
-    <div class="container">
-        <div class="text-center mb-5 pb-5">
-            <h2 class="section-title" style="font-size: clamp(2.5rem, 6vw, 3.5rem);">Our Services</h2>
+<section class="section section-stone has-decor">
+    <svg class="decor vine vine-services" aria-hidden="true" focusable="false"><use href="#vine" /></svg>
+    <div class="container-x">
+        <div class="section-head">
+            <div>
+                <h2>What we do</h2>
+                <p>One partner for sourcing, supply and delivery.</p>
+            </div>
         </div>
-
-        <div class="row g-5">
-            <div class="col-md-4">
-                <div class="service-card scroll-reveal">
-                    <div class="service-icon">
-                        <i class="bi bi-building"></i>
-                    </div>
-                    <h4>HoReCa</h4>
-                    <p>Specialized wine programs for hotels, restaurants, and cafés with dedicated account management.</p>
-                </div>
+        <div class="services">
+            <div class="service">
+                <i class="bi bi-building" aria-hidden="true"></i>
+                <h3>HoReCa</h3>
+                <p>Wine programmes for hotels, restaurants and cafés, with a dedicated account manager.</p>
             </div>
-            <div class="col-md-4">
-                <div class="service-card scroll-reveal">
-                    <div class="service-icon">
-                        <i class="bi bi-shop-window"></i>
-                    </div>
-                    <h4>Retail</h4>
-                    <p>Premium selection and competitive wholesale pricing for discerning retail partners.</p>
-                </div>
+            <div class="service">
+                <i class="bi bi-shop" aria-hidden="true"></i>
+                <h3>Retail</h3>
+                <p>A considered selection at competitive wholesale prices for independent retailers.</p>
             </div>
-            <div class="col-md-4">
-                <div class="service-card scroll-reveal">
-                    <div class="service-icon">
-                        <i class="bi bi-truck"></i>
-                    </div>
-                    <h4>Logistics</h4>
-                    <p>Rapid delivery across UK with meticulous care.</p>
-                </div>
+            <div class="service">
+                <i class="bi bi-truck" aria-hidden="true"></i>
+                <h3>Logistics</h3>
+                <p>Reliable delivery across the UK, with every case handled carefully.</p>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Simple CTA Section -->
-<section style="padding: 120px 0; background: var(--pure-white);">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-8 mx-auto text-center">
-                <h2 class="section-title" style="font-size: clamp(2.5rem, 6vw, 3.5rem); margin-bottom: 30px;">Partner With Us</h2>
-                <p class="section-subtitle" style="font-size: 1.15rem; margin-bottom: 50px;">
-                    Join UK's leading establishments in elevating their wine experience
-                </p>
-                <a asp-controller="Home" asp-action="Contact" class="btn btn-wine btn-lg">
-                    <span>Get Started</span>
-                    <i class="bi bi-arrow-right ms-2"></i>
+@if (featuredWines.Any())
+{
+    <section class="section">
+        <div class="container-x">
+            <div class="section-head">
+                <h2>From the collection</h2>
+                <a asp-controller="Products" asp-action="Index" class="text-link">
+                    View all wines <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
+            <div class="products">
+                @foreach (var wine in featuredWines)
+                {
+                    <partial name="_WineCard" model="wine" />
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<section class="section section-stone has-decor">
+    <svg class="decor vine vine-colour" aria-hidden="true" focusable="false"><use href="#vine" /></svg>
+    <div class="container-x">
+        <div class="section-head">
+            <div>
+                <h2>In the glass</h2>
+                <p>Colour is the first tasting note. It hints at the grape, the climate and the age of a wine. Pick a colour to see those wines.</p>
+            </div>
+        </div>
+        <div class="spectrum">
+            @foreach (var style in WineColours.Spectrum)
+            {
+                <a class="spectrum-group @style.Tone" asp-controller="Products" asp-action="Index" asp-route-search="@style.Search">
+                    <span class="spectrum-label">@style.Label <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                    <ol class="spectrum-chips">
+                        @foreach (var colour in style.Scale)
+                        {
+                            <li style="--c: @colour.Hex"><span class="glass-disc" aria-hidden="true"></span><span class="chip-name">@colour.Name</span></li>
+                        }
+                    </ol>
+                </a>
+            }
         </div>
     </div>
 </section>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                }
-            });
-        });
+<section class="section has-decor">
+    <svg class="decor ring ring-about" aria-hidden="true" focusable="false"><use href="#glass-ring" /></svg>
+    <div class="container-x about">
+        <h2>A bottle is not just wine. It is the taste of time, place and purpose.</h2>
+        <div>
+            <p>
+                We move more than wine; we move moments, memory and meaning. Every bottle we carry is chosen
+                for how it will work on your list, your shelf and your table.
+            </p>
+            <p>
+                Tell us about your venue and your guests, and we will put together a selection that fits,
+                then deliver it on time and in perfect condition.
+            </p>
+            <ul class="about-list">
+                <li><span>Based in</span><span>London, England</span></li>
+                <li><span>Delivery</span><span>Across the UK</span></li>
+                <li><span>Working with</span><span>Hotels, restaurants, cafés, retailers</span></li>
+            </ul>
+        </div>
+    </div>
+</section>
 
-        document.querySelectorAll('.scroll-reveal').forEach(el => {
-            observer.observe(el);
-        });
-    });
-</script>
+<section class="cta">
+    <div class="container-x">
+        <div>
+            <h2>Looking for a wine partner?</h2>
+            <p>Send us a message and we will get back to you within one business day.</p>
+        </div>
+        <a asp-controller="Home" asp-action="Contact" class="btn-primary">Get in touch</a>
+    </div>
+</section>
