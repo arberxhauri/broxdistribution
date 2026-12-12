@@ -8,8 +8,8 @@ COPY BroxDistribution1.sln ./
 # Copy the project folder
 COPY BroxDistribution1/ ./BroxDistribution1/
 
-# Restore dependencies for the solution
-RUN dotnet restore BroxDistribution1.sln
+# Restore the web project only (the solution also lists the test project, which is not copied)
+RUN dotnet restore BroxDistribution1/BroxDistribution1.csproj
 
 # Copy the rest of the code (if any additional files)
 # (optional if everything is already copied)

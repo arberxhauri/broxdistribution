@@ -1,0 +1,40 @@
+@model BroxDistribution.Controllers.GuideViewModel
+@{
+    var guide = Model.Guide;
+    var published = guide.PublishedAt ?? guide.UpdatedAt;
+}
+
+<article>
+    <section class="page-head">
+        <div class="container-x">
+            <p class="kicker">Guide@(published is { } date ? " · " : "")@if (published is { } d) {<time datetime="@d.ToString("yyyy-MM-dd")">@d.ToString("d MMMM yyyy")</time>}</p>
+            <h1>@guide.Title</h1>
+            <p class="lead">@guide.Summary</p>
+        </div>
+    </section>
+
+    <section class="section section-after-head">
+        <div class="container-x prose">
+            @MarkdownRenderer.Render(guide.Body)
+        </div>
+    </section>
+</article>
+
+@if (Model.RelatedWines.Count > 0)
+{
+    <section class="section section-stone">
+        <div class="container-x">
+            <div class="section-head">
+                <h2>Wines in This Guide</h2>
+            </div>
+            <div class="products">
+                @foreach (var wine in Model.RelatedWines)
+                {
+                    <partial name="_WineCard" model="new WineCard(wine)" />
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<partial name="_TradeCta" />

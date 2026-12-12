@@ -1,0 +1,37 @@
+@model IReadOnlyList<BroxDistribution.Models.Guide>
+
+<section class="page-head has-decor">
+    <svg class="decor vine vine-head" aria-hidden="true" focusable="false"><use href="#vine" /></svg>
+    <div class="container-x">
+        <p class="kicker">Guides</p>
+        <h1>Italian Wine Guides for the Trade</h1>
+        <p class="lead">Practical notes on Italian regions, grapes and building a wine list.</p>
+    </div>
+</section>
+
+<section class="section section-after-head">
+    <div class="container-x">
+        @if (Model.Count == 0)
+        {
+            <div class="empty">
+                <h2>Guides are coming soon</h2>
+                <p>In the meantime, browse our wines or ask us for recommendations.</p>
+                <a href="/wines" class="btn-secondary">Browse our wines</a>
+            </div>
+        }
+        else
+        {
+            <ul class="guide-list">
+                @foreach (var guide in Model)
+                {
+                    <li>
+                        <a href="/guides/@guide.Slug">
+                            <h2>@guide.Title</h2>
+                            <p>@guide.Summary</p>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</section>

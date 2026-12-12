@@ -1,0 +1,33 @@
+@model BroxDistribution.Controllers.RegionViewModel
+@{
+    var wines = Model.Region?.Wines ?? Array.Empty<BroxDistribution.Models.Wine>();
+}
+
+<section class="page-head has-decor">
+    <svg class="decor vine vine-head" aria-hidden="true" focusable="false"><use href="#vine" /></svg>
+    <div class="container-x">
+        <p class="kicker">Region</p>
+        <h1>@Model.Page.Heading</h1>
+        <div class="lead prose">@MarkdownRenderer.Render(Model.Page.Body)</div>
+    </div>
+</section>
+
+@if (wines.Count > 0)
+{
+    <section class="section section-after-head">
+        <div class="container-x">
+            <div class="section-head">
+                <h2>Wines from @(Model.Region!.Name)</h2>
+                <a href="/wines" class="text-link">All wines <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="products">
+                @foreach (var wine in wines)
+                {
+                    <partial name="_WineCard" model="new WineCard(wine)" />
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<partial name="_TradeCta" />

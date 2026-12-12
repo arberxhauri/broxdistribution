@@ -11,25 +11,32 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using System.Net;
 using BroxDistribution1.Repositories;
 using Microsoft.AspNetCore.Hosting;
+using BroxDistribution.Seo;
+using BroxDistribution.Services;
 
 namespace BroxDistribution.Controllers
 {
     public class AdminController : Controller
     {
-        private const string RenderAppDataPath = "/opt/render/project/src/App_Data";
         private readonly AdminRepository _adminRepository;
         private readonly WineRepository _wineRepository;
         private readonly ContactRepository _contactRepository;
         private readonly IEmailService _emailService;
         private readonly IWebHostEnvironment _env;
+        private readonly WineImageStore _images;
+
+        // Uploaded images get a new file name on every upload, so browsers may cache them for a while.
+        private const string MediaCacheControl = "public, max-age=2592000";
 
         public AdminController(
             AdminRepository adminRepository,
             WineRepository wineRepository,
             ContactRepository contactRepository,
             IEmailService emailService,
-            IWebHostEnvironment env)
+            IWebHostEnvironment env,
+            WineImageStore images)
         {
+            _images = images;
             _adminRepository = adminRepository;
             _wineRepository = wineRepository;
             _contactRepository = contactRepository;
@@ -37,16 +44,7 @@ namespace BroxDistribution.Controllers
             _env = env;
         }
         
-        private string AppDataRoot
-        {
-            get
-            {
-                if (Directory.Exists(RenderAppDataPath))
-                    return RenderAppDataPath;
-
-                return Path.Combine(_env.ContentRootPath, "App_Data");
-            }
-        }
+        private string AppDataRoot => AppDataPaths.Root(_env);
 
         // -------------------- Public image endpoints (App_Data) --------------------
 
@@ -61,6 +59,7 @@ namespace BroxDistribution.Controllers
             var path = Path.Combine(AppDataRoot, "images", "wines", file);
             if (!System.IO.File.Exists(path)) return NotFound();
 
+            Response.Headers.CacheControl = MediaCacheControl;
             return PhysicalFile(path, GetMimeType(path));
         }
 
@@ -75,6 +74,7 @@ namespace BroxDistribution.Controllers
             var path = Path.Combine(AppDataRoot, "images", file);
             if (!System.IO.File.Exists(path)) return NotFound();
 
+            Response.Headers.CacheControl = MediaCacheControl;
             return PhysicalFile(path, GetMimeType(path));
         }
 
@@ -246,15 +246,14 @@ namespace BroxDistribution.Controllers
 
             if (ImageFile != null && ImageFile.Length > 0)
             {
-                var imageUrl = await SaveWineImageAsync(ImageFile);
-                if (imageUrl != null)
-                    wine.ImageUrl = imageUrl;
+                await ApplyUploadedImageAsync(wine, ImageFile);
             }
 
-            wine.ImageUrl ??= "/images/wines/default-wine.jpg";
-
-            // TastingNotesJson is automatically bound from the hidden field
-            // Your repository will serialize it to wines.json
+            // Slug and lastmod are set here, never from the form.
+            wine.Slug = null;
+            wine.PreviousSlugs = new List<string>();
+            WineSlugs.Apply(wine, await _wineRepository.GetAllAsync());
+            wine.UpdatedAt = DateTime.UtcNow;
 
             await _wineRepository.AddAsync(wine);
             TempData["Success"] = "Wine added successfully!";
@@ -296,16 +295,27 @@ namespace BroxDistribution.Controllers
             existing.TastingNotesJson = wine.TastingNotesJson; // New field
             existing.IsDeleted = wine.IsDeleted;
             existing.DeletedAt = wine.DeletedAt;
+            existing.BottleSizeMl = wine.BottleSizeMl;
+            existing.CaseSize = wine.CaseSize;
+            existing.FoodPairing = wine.FoodPairing;
+            existing.ServingTemperature = wine.ServingTemperature;
+            existing.Vinification = wine.Vinification;
+            existing.Awards = wine.Awards;
+            existing.LongDescription = wine.LongDescription;
 
             if (ImageFile != null && ImageFile.Length > 0)
             {
-                DeleteWineImageIfOwned(existing.ImageUrl);
-                var imageUrl = await SaveWineImageAsync(ImageFile);
-                if (imageUrl != null)
-                    existing.ImageUrl = imageUrl;
+                // Save the new image before deleting the old one, so the new file never reuses a cached name.
+                var previousImage = existing.ImageUrl;
+                if (await ApplyUploadedImageAsync(existing, ImageFile))
+                {
+                    _images.DeleteOwned(previousImage);
+                }
             }
 
-            existing.ImageUrl ??= "/images/wines/default-wine.jpg";
+            // A rename moves the slug; the old one is kept in PreviousSlugs and redirects.
+            WineSlugs.Apply(existing, await _wineRepository.GetAllAsync());
+            existing.UpdatedAt = DateTime.UtcNow;
 
             await _wineRepository.UpdateAsync(existing);
             TempData["Success"] = "Wine updated successfully!";
@@ -442,69 +452,20 @@ namespace BroxDistribution.Controllers
 
         // -------------------- Image helpers (App_Data) --------------------
 
-        private async Task<string?> SaveWineImageAsync(IFormFile imageFile)
+        /// <summary>Stores the upload as WebP and points the wine at it. False (with a message) on failure.</summary>
+        private async Task<bool> ApplyUploadedImageAsync(Wine wine, IFormFile imageFile)
         {
-            try
+            var result = await _images.SaveAsync(imageFile, wine);
+            if (result.Image is null)
             {
-                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
-                var extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
-
-                if (!allowedExtensions.Contains(extension))
-                {
-                    TempData["Error"] = "Invalid image format. Allowed: JPG, PNG, WEBP, GIF";
-                    return null;
-                }
-
-                if (imageFile.Length > 5 * 1024 * 1024)
-                {
-                    TempData["Error"] = "Image size must be less than 5MB";
-                    return null;
-                }
-
-                var fileName = $"{Guid.NewGuid()}{extension}";
-                var uploadsFolder = Path.Combine(AppDataRoot, "images", "wines");
-                Directory.CreateDirectory(uploadsFolder);
-
-                var filePath = Path.Combine(uploadsFolder, fileName);
-
-                using (var fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None))
-                {
-                    await imageFile.CopyToAsync(fileStream);
-                }
-
-                // Store public URL in DB
-                return $"/media/wines/{fileName}";
+                TempData["Error"] = result.Error;
+                return false;
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error saving image: {ex.Message}");
-                TempData["Error"] = "Failed to save image";
-                return null;
-            }
-        }
 
-        private void DeleteWineImageIfOwned(string? imageUrl)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(imageUrl)) return;
-
-                // Only delete images stored via our /media/wines route
-                if (!imageUrl.StartsWith("/media/wines/", StringComparison.OrdinalIgnoreCase))
-                    return;
-
-                var fileName = SafeFileName(Path.GetFileName(imageUrl));
-                if (string.IsNullOrWhiteSpace(fileName)) return;
-
-                var filePath = Path.Combine(AppDataRoot, "images", "wines", fileName);
-
-                if (System.IO.File.Exists(filePath))
-                    System.IO.File.Delete(filePath);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error deleting image: {ex.Message}");
-            }
+            wine.ImageUrl = result.Image.Url;
+            wine.ImageWidth = result.Image.Width;
+            wine.ImageHeight = result.Image.Height;
+            return true;
         }
 
         private static string SafeFileName(string input)

@@ -4,13 +4,42 @@ using BroxDistribution.Repositories;
 using BroxDistribution1.Models;
 using BroxDistribution1.Repositories;
 using BroxDistribution1.Services;
+using BroxDistribution.Seo;
+using BroxDistribution.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using System.Text;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.Net.Http.Headers;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddRouting(options => options.LowercaseUrls = true);
+
+// Behind Caddy/Docker the app sees plain http; trust X-Forwarded-Proto so canonicals and redirects are https.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
+// SEO configuration
+builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection(SiteOptions.SectionName));
+builder.Services.Configure<BusinessOptions>(builder.Configuration.GetSection(BusinessOptions.SectionName));
+builder.Services.Configure<AnalyticsOptions>(builder.Configuration.GetSection(AnalyticsOptions.SectionName));
+builder.Services.AddSingleton<ISiteUrls, SiteUrls>();
+builder.Services.AddSingleton<PageSeo>();
+
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(new[] { "image/svg+xml", "application/xml" });
+});
+builder.Services.AddOutputCache();
 
 // Add Authentication
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -32,6 +61,13 @@ builder.Services.AddSingleton<WineRepository>();
 builder.Services.AddSingleton<ContactRepository>();
 builder.Services.AddSingleton<BlockedClientRepository>();
 builder.Services.AddSingleton<SubmissionLogRepository>();
+builder.Services.AddSingleton<ProducerRepository>();
+builder.Services.AddSingleton<PageContentRepository>();
+builder.Services.AddSingleton<GuideRepository>();
+builder.Services.AddSingleton<WineCatalogue>();
+builder.Services.AddSingleton<WineImageStore>();
+builder.Services.AddSingleton<ContactEmailBuilder>();
+builder.Services.AddSingleton<ContentPages>();
 
 // Contact form spam protection
 builder.Services.AddSingleton<SpamGuard>();
@@ -47,18 +83,35 @@ var app = builder.Build();
 
 // ⭐ FIX: Create a scope to resolve singleton services
 await SeedInitialData(app.Services);
+// Gives every wine a slug, UpdatedAt and image size (writes to wines.json once).
+await app.Services.GetRequiredService<WineCatalogue>().BackfillAsync();
 
 // Configure the HTTP request pipeline.
+app.UseForwardedHeaders();
+
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/error");
     app.UseHsts();
 }
 
+app.UseStatusCodePagesWithReExecute("/error/{0}");
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+app.UseResponseCompression();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        // asp-append-version adds ?v=hash, so those files can be cached forever.
+        var isVersioned = context.Context.Request.Query.ContainsKey("v");
+        context.Context.Response.Headers[HeaderNames.CacheControl] = isVersioned
+            ? "public, max-age=31536000, immutable"
+            : "public, max-age=604800";
+    },
+});
 
 app.UseRouting();
+app.UseOutputCache();
 
 // ⭐ FIX: Add UseAuthentication BEFORE UseAuthorization
 app.UseAuthentication();
@@ -68,36 +121,6 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-
-// SEO: Generate sitemap.xml dynamically
-app.MapGet("/sitemap.xml", async (HttpContext context) =>
-{
-    var sb = new StringBuilder();
-    sb.AppendLine("<?xml version=\"1.0\" encoding=\"utf-8\"?>");
-    sb.AppendLine("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">");
-
-    // Static pages
-    var staticPages = new[]
-    {
-        ("/",          1.0, "weekly"),
-        ("/Products",  0.9, "daily"),
-        ("/Home/Contact", 0.8, "monthly")
-    };
-
-    foreach (var (url, priority, changefreq) in staticPages)
-    {
-        sb.AppendLine("  <url>");
-        sb.AppendLine($"    <loc>https://broxdistribution.co.uk{url}</loc>");
-        sb.AppendLine($"    <priority>{priority}</priority>");
-        sb.AppendLine($"    <changefreq>{changefreq}</changefreq>");
-        sb.AppendLine("  </url>");
-    }
-
-    sb.AppendLine("</urlset>");
-
-    context.Response.ContentType = "application/xml";
-    await context.Response.WriteAsync(sb.ToString());
-});
 
 
 app.Run();
@@ -113,7 +136,7 @@ async Task SeedInitialData(IServiceProvider services)
         
         // Get IWebHostEnvironment to check paths
         var env = scopedServices.GetRequiredService<IWebHostEnvironment>();
-        var dataPath = Path.Combine(env.ContentRootPath, "App_Data");
+        var dataPath = AppDataPaths.Root(env);
         Console.WriteLine($"📂 Data folder path: {dataPath}");
         Console.WriteLine($"📂 Content root: {env.ContentRootPath}");
 
@@ -167,3 +190,6 @@ async Task SeedInitialData(IServiceProvider services)
         throw;
     }
 }
+
+/// <summary>Exposed for WebApplicationFactory in the test project.</summary>
+public partial class Program;

@@ -1,16 +1,18 @@
-@using BroxDistribution.Helpers
-@model BroxDistribution.Models.Wine
+@model WineCard
 @{
-    var tone = WineTone.CssClassFor(Model.Category);
-    var meta = string.Join(" · ", new[] { Model.Category, Model.Country }.Where(v => !string.IsNullOrEmpty(v)));
-    var sub = string.Join(" · ", new[] { Model.Brand, Model.Year > 0 ? Model.Year.ToString() : null }.Where(v => !string.IsNullOrEmpty(v)));
+    var wine = Model.Wine;
+    var tone = WineTone.CssClassFor(wine.Category);
+    var meta = string.Join(" · ", new[] { wine.Category, SeoText.TitleCase(wine.Region ?? wine.Country) }.Where(v => !string.IsNullOrEmpty(v)));
+    var sub = string.Join(" · ", new[] { WineDisplay.Producer(wine), wine.Year > 0 ? wine.Year.ToString() : null }.Where(v => !string.IsNullOrEmpty(v)));
+    var headingTag = Model.HeadingLevel == 2 ? "h2" : "h3";
 }
 
-<a class="product @tone" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">
+<a class="product @tone" href="@WineDisplay.Path(wine)">
     <div class="product-media">
-        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        @if (WineDisplay.HasImage(wine))
         {
-            <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" />
+            <img src="@wine.ImageUrl" alt="@WineDisplay.AltText(wine)" loading="lazy" decoding="async"
+                 width="@(wine.ImageWidth ?? 600)" height="@(wine.ImageHeight ?? 800)" />
         }
         else
         {
@@ -22,6 +24,13 @@
         }
     </div>
     <p class="product-meta"><span class="swatch @tone" aria-hidden="true"></span>@meta</p>
-    <h3 class="product-name">@Model.Name</h3>
+    @if (headingTag == "h2")
+    {
+        <h2 class="product-name">@WineDisplay.Name(wine)</h2>
+    }
+    else
+    {
+        <h3 class="product-name">@WineDisplay.Name(wine)</h3>
+    }
     <p class="product-sub">@sub</p>
 </a>

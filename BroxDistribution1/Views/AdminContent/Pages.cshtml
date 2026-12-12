@@ -1,0 +1,32 @@
+@model IReadOnlyList<ResolvedPage>
+@{
+    ViewData["Title"] = "Pages";
+}
+
+<div class="mb-4">
+    <h1 class="brand-serif">Pages</h1>
+    <p class="text-muted">Edit the About, service and Tuscany pages. Until you save one, it shows the built-in text.</p>
+</div>
+<partial name="_Flash" />
+
+<div class="glass-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Page</th><th>Heading</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><strong>@item.Copy.BreadcrumbName</strong><br /><small class="text-muted">@item.Copy.Path</small></td>
+                    <td>@item.Heading</td>
+                    <td>@(item.UpdatedAt is { } date ? $"Edited {date:d MMM yyyy}" : "Built-in text")</td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-gold btn-sm" href="/admin/content/pages/edit?key=@Uri.EscapeDataString(item.Copy.Key)">Edit</a>
+                        <a class="btn btn-link btn-sm" href="@item.Copy.Path" target="_blank">View</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

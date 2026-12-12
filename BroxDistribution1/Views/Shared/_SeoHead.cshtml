@@ -1,0 +1,39 @@
+@inject ISiteUrls SiteUrls
+@{
+    var seo = ViewData.GetSeo() ?? new SeoModel
+    {
+        Title = ViewData["Title"] as string ?? "Brox Distribution",
+        Description = PageSeo.Home().Description,
+        CanonicalPath = Context.Request.Path.Value ?? "/",
+    };
+    var canonical = SiteUrls.Absolute(seo.CanonicalPath);
+    var ogImage = SiteUrls.Absolute(seo.OgImage ?? SiteDefaults.OgImage);
+    var isDefaultImage = seo.OgImage is null || seo.OgImage.EndsWith(SiteDefaults.OgImage, StringComparison.Ordinal);
+}
+<title>@seo.Title</title>
+<meta name="description" content="@seo.Description" />
+@if (seo.NoIndex)
+{
+    <meta name="robots" content="noindex, follow" />
+}
+else
+{
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <link rel="canonical" href="@canonical" />
+}
+<meta property="og:site_name" content="Brox Distribution" />
+<meta property="og:locale" content="en_GB" />
+<meta property="og:type" content="@seo.OgType" />
+<meta property="og:title" content="@seo.Title" />
+<meta property="og:description" content="@seo.Description" />
+<meta property="og:url" content="@canonical" />
+<meta property="og:image" content="@ogImage" />
+@if (isDefaultImage)
+{
+    <meta property="og:image:width" content="@SiteDefaults.OgImageWidth" />
+    <meta property="og:image:height" content="@SiteDefaults.OgImageHeight" />
+}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="@seo.Title" />
+<meta name="twitter:description" content="@seo.Description" />
+<meta name="twitter:image" content="@ogImage" />

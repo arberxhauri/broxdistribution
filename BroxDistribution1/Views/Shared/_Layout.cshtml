@@ -1,7 +1,9 @@
-@using Microsoft.AspNetCore.Http.Extensions
 @using Microsoft.AspNetCore.Mvc.TagHelpers
+@using Microsoft.Extensions.Options
+@inject IOptions<BusinessOptions> BusinessOptions
+@inject GuideRepository Guides
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -22,27 +24,7 @@
         })();
     </script>
 
-    <title>@(ViewData["Title"] ?? "Brox Distribution")</title>
-
-    <meta name="description"
-          content="@(ViewData["MetaDescription"] ?? "Premium wine distribution for HoReCa, retail and logistics in the UK.")" />
-    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-
-    <link rel="canonical" href="@Context.Request.GetDisplayUrl().Split('?')[0]" />
-
-    <!-- Open Graph -->
-    <meta property="og:title" content="@(ViewData["OgTitle"] ?? ViewData["Title"] ?? "Brox Distribution")" />
-    <meta property="og:description" content="@(ViewData["OgDescription"] ?? ViewData["MetaDescription"] ?? "Premium wine distribution.")" />
-    <meta property="og:type" content="@(ViewData["OgType"] ?? "website")" />
-    <meta property="og:url" content="@Context.Request.GetDisplayUrl()" />
-    <meta property="og:image" content="@(ViewData["OgImage"] ?? (Context.Request.Scheme + "://" + Context.Request.Host + "/favicon-dark.ico"))" />
-    <meta property="og:site_name" content="Brox Distribution" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="@(ViewData["OgTitle"] ?? ViewData["Title"] ?? "Brox Distribution")" />
-    <meta name="twitter:description" content="@(ViewData["OgDescription"] ?? ViewData["MetaDescription"] ?? "Premium wine distribution.")" />
-    <meta name="twitter:image" content="@(ViewData["OgImage"] ?? (Context.Request.Scheme + "://" + Context.Request.Host + "/lib/Images/logo.png"))" />
+    <partial name="_SeoHead" />
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.12.0/font/bootstrap-icons.css" />
@@ -51,6 +33,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
     <link rel="stylesheet" href="~/css/brox.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/ambience.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
 
     <!-- Default favicon (fallback) -->
     <link rel="icon" href="~/favicon-light.ico" type="image/x-icon" sizes="any">
@@ -63,11 +46,15 @@
     <link rel="icon" href="~/favicon-dark.ico" type="image/x-icon" sizes="any"
           media="(prefers-color-scheme: light)">
 
+    <partial name="_Analytics" />
+
 </head>
 @{
-    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
-    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var business = BusinessOptions.Value;
+    var path = Context.Request.Path.Value ?? "/";
+    var hasGuides = (await Guides.GetPublishedAsync()).Count > 0;
     string ActiveIf(bool isActive) => isActive ? "is-active" : "";
+    bool Under(string prefix) => path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
 }
 <body class="brox">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -116,17 +103,18 @@
 </svg>
 <header class="site-nav">
     <nav class="container-x" aria-label="Main">
-        <a class="brand-logo" asp-controller="Home" asp-action="Index" aria-label="Brox Distribution home">
+        <a class="brand-logo" href="/" aria-label="Brox Distribution home">
             <img class="logo-for-light" src="~/lib/Images/logo.png" alt="Brox Distribution" width="128" height="44" />
             <img class="logo-for-dark" src="~/lib/Images/white-logo.png" alt="" width="128" height="44" aria-hidden="true" />
         </a>
 
         <div class="nav-end">
         <ul class="nav-links" id="site-menu">
-            <li><a class="@ActiveIf(currentController == "Home" && currentAction == "Index")" asp-controller="Home" asp-action="Index">Home</a></li>
-            <li><a class="@ActiveIf(currentController == "Products")" asp-controller="Products" asp-action="Index">Our wines</a></li>
-            <li><a class="@ActiveIf(currentController == "Home" && currentAction == "Contact")" asp-controller="Home" asp-action="Contact">Contact</a></li>
-            <li><a class="btn-primary nav-cta" asp-controller="Home" asp-action="Contact">Request a quote</a></li>
+            <li><a class="@ActiveIf(Under("/wines"))" href="/wines">Wines</a></li>
+            <li><a class="@ActiveIf(Under("/producers") || Under("/regions"))" href="/producers">Producers</a></li>
+            <li><a class="@ActiveIf(Under("/services"))" href="/services/horeca">Services</a></li>
+            <li><a class="@ActiveIf(Under("/about"))" href="/about">About</a></li>
+            <li><a class="btn-primary nav-cta" href="/contact">Open a trade account</a></li>
         </ul>
 
         <button class="icon-button theme-toggle" type="button" aria-label="Switch to dark mode">
@@ -142,6 +130,7 @@
 </header>
 
 <main id="main">
+    <partial name="_Breadcrumbs" />
     @RenderBody()
 </main>
 
@@ -157,31 +146,53 @@
             <div>
                 <h2>Explore</h2>
                 <ul class="footer-links">
-                    <li><a asp-controller="Home" asp-action="Index">Home</a></li>
-                    <li><a asp-controller="Products" asp-action="Index">Our wines</a></li>
-                    <li><a asp-controller="Home" asp-action="Contact">Contact</a></li>
+                    <li><a href="/wines">Our wines</a></li>
+                    <li><a href="/producers">Producers</a></li>
+                    <li><a href="/regions/tuscany">Tuscan wines</a></li>
+                    @if (hasGuides)
+                    {
+                        <li><a href="/guides">Guides</a></li>
+                    }
+                    <li><a href="/about">About us</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>Services</h2>
+                <ul class="footer-links">
+                    <li><a href="/services/horeca">Restaurants and hotels</a></li>
+                    <li><a href="/services/retail">Retailers</a></li>
+                    <li><a href="/services/logistics">Delivery and logistics</a></li>
+                    <li><a href="/contact">Open a trade account</a></li>
                 </ul>
             </div>
             <div>
                 <h2>Contact</h2>
-                <ul class="footer-links">
-                    <li><a href="mailto:info@broxdistribution.co.uk">info@broxdistribution.co.uk</a></li>
-                    <li><a href="tel:+447899313864">+44 7899 313864</a></li>
-                    <li>London, England</li>
-                </ul>
-            </div>
-            <div>
-                <h2>Hours</h2>
-                <ul class="footer-links">
-                    <li>Mon–Fri, 9:00–18:00</li>
-                    <li>Sat, 10:00–14:00</li>
-                    <li>Sun, closed</li>
-                </ul>
+                <address class="footer-links">
+                    <a href="mailto:@business.Email">@business.Email</a>
+                    <a href="tel:@business.Telephone">@business.TelephoneDisplay</a>
+                    @if (!string.IsNullOrWhiteSpace(business.StreetAddress))
+                    {
+                        <span>@business.StreetAddress</span>
+                    }
+                    <span>@business.Locality@(string.IsNullOrWhiteSpace(business.PostalCode) ? "" : " " + business.PostalCode)</span>
+                    <span>Mon–Fri 9:00–18:00 · Sat 10:00–14:00</span>
+                </address>
             </div>
         </div>
 
         <div class="footer-bottom">
-            <p>&copy; @DateTime.Now.Year Brox Distribution</p>
+            <p>
+                &copy; @DateTime.Now.Year @business.Name
+                @if (!string.IsNullOrWhiteSpace(business.CompaniesHouseNumber))
+                {
+                    <span class="footer-reg">· Company no. @business.CompaniesHouseNumber</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(business.AwrsUrn))
+                {
+                    <span class="footer-reg">· AWRS URN @business.AwrsUrn</span>
+                }
+                · <a href="/privacy">Privacy</a>
+            </p>
             <a class="developer-signature" href="https://4cs.al/" target="_blank" rel="noopener noreferrer" aria-label="Developed by 4CS — visit 4cs.al">
                 Developed by <strong>4CS</strong> <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
             </a>
@@ -191,40 +202,7 @@
 
 <script src="~/js/site.js" asp-append-version="true"></script>
 
-<script type="application/ld+json">
-    {
-      "@@context": "https://schema.org",
-      "@@type": "Organization",
-      "name": "Brox Distribution",
-      "url": "https://broxdistribution.co.uk",
-      "logo": "https://broxdistribution.co.uk/favicon-dark.ico",
-      "description": "Premium wine distribution for HoReCa, retail and logistics in the UK.",
-      "contactPoint": {
-        "@@type": "ContactPoint",
-        "contactType": "customer service",
-        "telephone": "+44 7899 31864",
-        "email": "info@broxdistribution.co.uk",
-        "areaServed": ["GB"]
-      }
-    }
-</script>
-
-
-<script type="application/ld+json">
-    {
-      "@@context": "https://schema.org",
-      "@@type": "LocalBusiness",
-      "name": "Brox Distribution",
-      "url": "https://broxdistribution.co.uk",
-      "telephone": "+44 7899 313864",
-      "address": {
-        "@@type": "PostalAddress",
-        "addressLocality": "London",
-        "addressRegion": "England",
-        "addressCountry": "GB"
-      }
-    }
-</script>
+<partial name="_JsonLd" />
 
 @await RenderSectionAsync("Scripts", required: false)
 </body>

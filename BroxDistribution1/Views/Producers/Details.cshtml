@@ -1,0 +1,40 @@
+@model ProducerSummary
+@{
+    var regionSlug = SeoText.Slug(Model.Region);
+}
+
+<section class="page-head has-decor">
+    <svg class="decor ring ring-head" aria-hidden="true" focusable="false"><use href="#glass-ring" /></svg>
+    <div class="container-x">
+        <p class="kicker">Producer@(Model.Region is { Length: > 0 } ? " · " : "")@if (regionSlug.Length > 0) {<a href="/regions/@regionSlug">@Model.Region</a>}</p>
+        <h1>@Model.Name</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <div class="lead prose">@MarkdownRenderer.Render(Model.Description)</div>
+        }
+        else
+        {
+            <p class="lead">Wines from @Model.Name@(Model.Region is { Length: > 0 } ? $" in {Model.Region}" : ""), available to UK restaurants, hotels and retailers.</p>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.Website))
+        {
+            <p><a class="text-link" href="@Model.Website" rel="noopener" target="_blank">Producer website <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></p>
+        }
+    </div>
+</section>
+
+<section class="section section-after-head">
+    <div class="container-x">
+        <div class="section-head">
+            <h2>Wines from @Model.Name</h2>
+        </div>
+        <div class="products">
+            @foreach (var wine in Model.Wines)
+            {
+                <partial name="_WineCard" model="new WineCard(wine)" />
+            }
+        </div>
+    </div>
+</section>
+
+<partial name="_TradeCta" />

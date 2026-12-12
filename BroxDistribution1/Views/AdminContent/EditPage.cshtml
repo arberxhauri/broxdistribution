@@ -1,0 +1,40 @@
+@model BroxDistribution.Models.PageContent
+@{
+    var copy = (PageCopy)ViewData["Copy"]!;
+    ViewData["Title"] = "Edit " + copy.BreadcrumbName;
+}
+
+<div class="mb-4">
+    <h1 class="brand-serif">@copy.BreadcrumbName</h1>
+    <p class="text-muted">Public page: @copy.Path. Leave the heading or description empty to use the default.</p>
+</div>
+
+<div class="glass-card p-4">
+    <form method="post" action="/admin/content/pages/edit">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Key" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="Heading" class="form-label">Heading (H1)</label>
+                <input asp-for="Heading" class="form-control" placeholder="@copy.Heading" />
+                <span asp-validation-for="Heading" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="MetaDescription" class="form-label">Meta description (up to 155 characters)</label>
+                <textarea asp-for="MetaDescription" class="form-control" rows="2" maxlength="155" placeholder="@copy.Description"></textarea>
+                <span asp-validation-for="MetaDescription" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Body" class="form-label">Page text</label>
+                <textarea asp-for="Body" class="form-control" rows="18"></textarea>
+                <small class="text-muted">Markdown: <code>## Heading</code>, <code>**bold**</code>, <code>- list item</code>, <code>[link](/wines)</code>. HTML is not rendered.</small>
+                <span asp-validation-for="Body" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-wine">Save</button>
+                <a href="/admin/content/pages" class="btn btn-link">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>

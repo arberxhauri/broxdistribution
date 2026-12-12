@@ -1,64 +1,70 @@
-@using BroxDistribution.Helpers
-@model IReadOnlyList<BroxDistribution.Models.Wine>
+@model BroxDistribution.Controllers.HomeViewModel
 @{
-    ViewData["Title"] = "Brox Distribution";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-
-    var featuredWines = Model ?? Array.Empty<BroxDistribution.Models.Wine>();
+    var featuredWines = Model?.FeaturedWines ?? Array.Empty<BroxDistribution.Models.Wine>();
+    var producers = Model?.Producers ?? Array.Empty<ProducerSummary>();
 }
 
-<section class="hero has-decor">
-    <svg class="decor ring ring-hero" aria-hidden="true" focusable="false"><use href="#glass-ring" /></svg>
-    <svg class="decor ring ring-hero-small" aria-hidden="true" focusable="false"><use href="#glass-ring" /></svg>
-    <div class="container-x hero-grid">
-        <div>
-            <p class="kicker">Wine distribution · London</p>
-            <h1>Delivered with care. Poured with intention.</h1>
-            <p class="lead">
-                We supply hotels, restaurants, cafés and retailers across the UK with wines chosen for
-                their character, their story and the people who will drink them.
-            </p>
-            <div class="actions">
-                <a asp-controller="Products" asp-action="Index" class="btn-primary">View our wines</a>
-                <a asp-controller="Home" asp-action="Contact" class="btn-secondary">Contact us</a>
-            </div>
-            <ul class="hero-facts">
-                <li>Based in London</li>
-                <li>Delivering across the UK</li>
-                <li>HoReCa and retail</li>
-            </ul>
-        </div>
-        <figure class="hero-image">
-            <img src="~/images/banner.png" alt="Bottles of red wine and two filled glasses on an oak barrel" width="1536" height="1024" />
-        </figure>
+<section class="hero" aria-labelledby="hero-title">
+    <div class="hero-scene" aria-hidden="true">
+        <picture>
+            <source srcset="~/images/banner.webp" type="image/webp" />
+            <img src="~/images/banner.png" alt="" width="1536" height="1024" fetchpriority="high" decoding="async" />
+        </picture>
+        <span class="hero-glow hero-glow-a"></span>
+        <span class="hero-glow hero-glow-b"></span>
+        <span class="hero-shade"></span>
+        <span class="hero-grain"></span>
     </div>
+    <svg class="hero-ring" aria-hidden="true" focusable="false"><use href="#glass-ring" /></svg>
+
+    <div class="container-x hero-inner">
+        <div class="hero-copy">
+            <p class="kicker hero-rise" style="--i: 0">Italian wine distributor · London</p>
+            <h1 id="hero-title" class="hero-title-seo hero-rise" style="--i: 1">Italian Wine Distribution for UK Hospitality and Retail</h1>
+            <p class="hero-tagline hero-rise" style="--i: 2">Delivered with care. <em>Poured with intention.</em></p>
+            <p class="lead hero-rise" style="--i: 3">
+                We supply restaurants, hotels, cafés and retailers across the UK with Tuscan and Italian wines
+                from family producers, with one account manager and reliable delivery.
+            </p>
+            <div class="actions hero-rise" style="--i: 4">
+                <a href="/wines" class="btn-primary">View our wines <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                <a href="/contact" class="btn-secondary" data-track="quote_request" data-track-label="home-hero">Open a trade account</a>
+            </div>
+        </div>
+        <ul class="hero-facts hero-rise" style="--i: 5">
+            <li><i class="bi bi-geo-alt" aria-hidden="true"></i>Based in London</li>
+            <li><i class="bi bi-truck" aria-hidden="true"></i>Delivering across the UK</li>
+            <li><i class="bi bi-shop" aria-hidden="true"></i>HoReCa and retail</li>
+        </ul>
+    </div>
+    <a class="hero-scroll" href="#our-services" aria-label="Scroll to our services"><span></span></a>
 </section>
 
-<section class="section section-stone has-decor">
+<section id="our-services" class="section section-stone has-decor">
     <svg class="decor vine vine-services" aria-hidden="true" focusable="false"><use href="#vine" /></svg>
     <div class="container-x">
         <div class="section-head">
             <div>
-                <h2>What we do</h2>
+                <h2>Our Services</h2>
                 <p>One partner for sourcing, supply and delivery.</p>
             </div>
         </div>
         <div class="services">
-            <div class="service">
+            <a class="service" href="/services/horeca">
                 <i class="bi bi-building" aria-hidden="true"></i>
                 <h3>HoReCa</h3>
-                <p>Wine programmes for hotels, restaurants and cafés, with a dedicated account manager.</p>
-            </div>
-            <div class="service">
+                <p>Wine lists for restaurants, hotels and cafés, with a dedicated account manager.</p>
+            </a>
+            <a class="service" href="/services/retail">
                 <i class="bi bi-shop" aria-hidden="true"></i>
                 <h3>Retail</h3>
-                <p>A considered selection at competitive wholesale prices for independent retailers.</p>
-            </div>
-            <div class="service">
+                <p>Italian wines at trade prices for independent wine shops and delis.</p>
+            </a>
+            <a class="service" href="/services/logistics">
                 <i class="bi bi-truck" aria-hidden="true"></i>
                 <h3>Logistics</h3>
-                <p>Reliable delivery across the UK, with every case handled carefully.</p>
-            </div>
+                <p>Careful delivery in London and across the UK, on days that suit you.</p>
+            </a>
         </div>
     </div>
 </section>
@@ -68,34 +74,58 @@
     <section class="section">
         <div class="container-x">
             <div class="section-head">
-                <h2>From the collection</h2>
-                <a asp-controller="Products" asp-action="Index" class="text-link">
-                    View all wines <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                </a>
+                <h2>Featured Wines</h2>
+                <a href="/wines" class="text-link">View all wines <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
             </div>
             <div class="products">
                 @foreach (var wine in featuredWines)
                 {
-                    <partial name="_WineCard" model="wine" />
+                    <partial name="_WineCard" model="new WineCard(wine)" />
                 }
             </div>
         </div>
     </section>
 }
 
-<section class="section section-stone has-decor">
+@if (producers.Any())
+{
+    <section class="section section-stone">
+        <div class="container-x">
+            <div class="section-head">
+                <div>
+                    <h2>Our Producers</h2>
+                    <p>Family estates we represent in the UK.</p>
+                </div>
+                <a href="/producers" class="text-link">All producers <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <ul class="producer-list">
+                @foreach (var producer in producers)
+                {
+                    <li>
+                        <a href="/producers/@producer.Slug">
+                            <h3>@producer.Name</h3>
+                            <span>@(producer.Region ?? "Italy") · @producer.Wines.Count @(producer.Wines.Count == 1 ? "wine" : "wines")</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </section>
+}
+
+<section class="section has-decor">
     <svg class="decor vine vine-colour" aria-hidden="true" focusable="false"><use href="#vine" /></svg>
     <div class="container-x">
         <div class="section-head">
             <div>
-                <h2>In the glass</h2>
+                <h2>In the Glass</h2>
                 <p>Colour is the first tasting note. It hints at the grape, the climate and the age of a wine. Pick a colour to see those wines.</p>
             </div>
         </div>
         <div class="spectrum">
             @foreach (var style in WineColours.Spectrum)
             {
-                <a class="spectrum-group @style.Tone" asp-controller="Products" asp-action="Index" asp-route-search="@style.Search">
+                <a class="spectrum-group @style.Tone" href="/wines?search=@Uri.EscapeDataString(style.Search)">
                     <span class="spectrum-label">@style.Label <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
                     <ol class="spectrum-chips">
                         @foreach (var colour in style.Scale)
@@ -109,14 +139,14 @@
     </div>
 </section>
 
-<section class="section has-decor">
+<section class="section section-stone has-decor">
     <svg class="decor ring ring-about" aria-hidden="true" focusable="false"><use href="#glass-ring" /></svg>
     <div class="container-x about">
-        <h2>A bottle is not just wine. It is the taste of time, place and purpose.</h2>
+        <h2>Why Brox Distribution</h2>
         <div>
             <p>
-                We move more than wine; we move moments, memory and meaning. Every bottle we carry is chosen
-                for how it will work on your list, your shelf and your table.
+                Every bottle we carry is chosen for how it will work on your list, your shelf and your table.
+                We know our producers and their wines, so we can recommend the right ones for your customers.
             </p>
             <p>
                 Tell us about your venue and your guests, and we will put together a selection that fits,
@@ -125,8 +155,9 @@
             <ul class="about-list">
                 <li><span>Based in</span><span>London, England</span></li>
                 <li><span>Delivery</span><span>Across the UK</span></li>
-                <li><span>Working with</span><span>Hotels, restaurants, cafés, retailers</span></li>
+                <li><span>Working with</span><span>Restaurants, hotels, cafés, retailers</span></li>
             </ul>
+            <p><a href="/about" class="text-link">More about us <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
         </div>
     </div>
 </section>
@@ -134,9 +165,9 @@
 <section class="cta">
     <div class="container-x">
         <div>
-            <h2>Looking for a wine partner?</h2>
-            <p>Send us a message and we will get back to you within one business day.</p>
+            <h2>Partner With Us</h2>
+            <p>Open a trade account and we will reply within one business day with pricing.</p>
         </div>
-        <a asp-controller="Home" asp-action="Contact" class="btn-primary">Get in touch</a>
+        <a href="/contact" class="btn-primary" data-track="quote_request" data-track-label="home-cta">Open a trade account</a>
     </div>
 </section>

@@ -1,20 +1,16 @@
 using System.Text.Json;
+using BroxDistribution.Services;
 
 namespace BroxDistribution1.Repositories
 {
     public class JsonFileRepository<T> where T : class
     {
-        private const string RenderAppDataPath = "/opt/render/project/src/App_Data";
-
         private readonly string _filePath;
         private static readonly SemaphoreSlim _fileLock = new SemaphoreSlim(1, 1);
 
         public JsonFileRepository(IWebHostEnvironment environment, string fileName)
         {
-            // Use Render persistent disk if available, otherwise local App_Data
-            var dataFolder = Directory.Exists(RenderAppDataPath)
-                ? RenderAppDataPath
-                : Path.Combine(environment.ContentRootPath, "App_Data");
+            var dataFolder = AppDataPaths.Root(environment);
 
             Console.WriteLine($"🔧 Initializing {typeof(T).Name} repository");
             Console.WriteLine($"🔧 Data folder: {dataFolder}");

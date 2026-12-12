@@ -22,6 +22,14 @@ namespace BroxDistribution.Models
         [StringLength(100)]
         public string? Company { get; set; }
 
+        /// <summary>One of <see cref="BusinessTypes.All"/>; checked in the controller.</summary>
+        [StringLength(20)]
+        public string? BusinessType { get; set; }
+
+        [StringLength(10)]
+        [RegularExpression(@"^\s*[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}\s*$", ErrorMessage = "Please enter a valid UK postcode")]
+        public string? Postcode { get; set; }
+
         [Required(ErrorMessage = "Message is required")]
         [StringLength(2000)]
         public string Description { get; set; }
@@ -47,5 +55,23 @@ namespace BroxDistribution.Models
 
         [StringLength(100)]
         public string? WineCountry { get; set; }
+    }
+
+    /// <summary>Business types the trade account form offers.</summary>
+    public static class BusinessTypes
+    {
+        public static readonly IReadOnlyList<(string Value, string Label)> All = new[]
+        {
+            ("restaurant", "Restaurant"),
+            ("hotel", "Hotel"),
+            ("retailer", "Retailer"),
+            ("other", "Other"),
+        };
+
+        public static bool IsValid(string? value) =>
+            string.IsNullOrEmpty(value) || All.Any(t => t.Value == value);
+
+        public static string? Label(string? value) =>
+            All.Where(t => t.Value == value).Select(t => t.Label).FirstOrDefault();
     }
 }

@@ -1,0 +1,49 @@
+@model IReadOnlyList<BroxDistribution.Models.Guide>
+@{
+    ViewData["Title"] = "Guides";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="brand-serif">Guides</h1>
+        <p class="text-muted">Trade guides published at /guides. Drafts are not shown on the site.</p>
+    </div>
+    <a href="/admin/content/guides/new" class="btn btn-wine"><i class="bi bi-plus-lg me-1"></i>New guide</a>
+</div>
+<partial name="_Flash" />
+
+@if (Model.Count == 0)
+{
+    <div class="glass-card p-5 text-center">
+        <h3 class="brand-serif mb-2">No guides yet</h3>
+        <p class="text-muted">The Guides link appears in the site footer once one is published.</p>
+    </div>
+}
+else
+{
+    <div class="glass-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Title</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var guide in Model)
+                {
+                    <tr>
+                        <td><strong>@guide.Title</strong><br /><small class="text-muted">/guides/@guide.Slug</small></td>
+                        <td>@(guide.IsPublished ? "Published" : "Draft")</td>
+                        <td>@guide.UpdatedAt?.ToString("d MMM yyyy")</td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-gold btn-sm" href="/admin/content/guides/@guide.Id">Edit</a>
+                            <form method="post" action="/admin/content/guides/@guide.Id/delete" class="d-inline"
+                                  onsubmit="return confirm('Delete this guide?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-link btn-sm text-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

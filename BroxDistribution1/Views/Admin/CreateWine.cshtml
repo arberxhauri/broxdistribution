@@ -91,6 +91,8 @@ Layout = "~/Views/Shared/_AdminLayout.cshtml";
                         <span asp-validation-for="Description" class="text-danger small"></span>
                     </div>
 
+                    <partial name="_WineTradeFields" model="Model" />
+
                     <div class="col-12">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <label class="form-label mb-0">Detailed Tasting Notes</label>

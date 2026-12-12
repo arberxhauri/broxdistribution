@@ -78,8 +78,6 @@
     stroke-dashoffset: 0;
 }
 
-.brox .ring-hero { --w: 320px; left: -120px; bottom: -130px; }
-.brox .ring-hero-small { --w: 120px; top: 9%; left: 41%; color: var(--tone-dessert); rotate: 140deg; }
 .brox .vine-services { --w: 380px; right: -10px; top: 28px; }
 .brox .vine-colour { --w: 340px; right: 3%; top: 36px; scale: -1 1; }
 .brox .ring-about { --w: 270px; right: -90px; top: -70px; }
@@ -91,7 +89,6 @@
 .brox .ring-footer { --w: 230px; left: -80px; bottom: -90px; color: #b8394a; opacity: 0.5; }
 
 @media (max-width: 991.98px) {
-    .brox .ring-hero-small,
     .brox .vine-head,
     .brox .vine-colour { display: none; }
 }

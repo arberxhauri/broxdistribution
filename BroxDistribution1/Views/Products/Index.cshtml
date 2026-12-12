@@ -1,28 +1,27 @@
-@model IEnumerable<BroxDistribution.Models.Wine>
-
+@model IReadOnlyList<BroxDistribution.Models.Wine>
 @{
-    ViewData["Title"] = "Wine Portfolio";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-
-    var search = Context.Request.Query["search"].ToString();
+    var search = ViewData["Search"] as string ?? "";
     var hasSearch = !string.IsNullOrWhiteSpace(search);
-    var wines = Model?.ToList() ?? new List<BroxDistribution.Models.Wine>();
+    var wines = Model ?? Array.Empty<BroxDistribution.Models.Wine>();
 }
 
 <section class="page-head has-decor">
     <svg class="decor vine vine-head" aria-hidden="true" focusable="false"><use href="#vine" /></svg>
     <svg class="decor ring ring-head" aria-hidden="true" focusable="false"><use href="#glass-ring" /></svg>
     <div class="container-x">
-        <p class="kicker">Portfolio</p>
-        <h1>Our wines</h1>
-        <p class="lead">Wines from respected estates, selected for hospitality and retail. Prices on request.</p>
+        <p class="kicker">Trade portfolio</p>
+        <h1>Our Italian Wine Portfolio</h1>
+        <p class="lead">
+            Tuscan and Italian wines from family producers, supplied to restaurants, hotels and retailers across the UK.
+            <a class="text-link" href="/contact" data-track="quote_request" data-track-label="wine-list">Request trade pricing</a>.
+        </p>
 
-        <form method="get" class="search" role="search">
+        <form method="get" action="/wines" class="search" role="search">
             <div class="search-field">
                 <i class="bi bi-search" aria-hidden="true"></i>
                 <label for="wine-search" class="visually-hidden">Search wines</label>
                 <input id="wine-search" type="search" name="search" value="@search"
-                       placeholder="Search wines, grapes, countries" />
+                       placeholder="Search wines, grapes, regions" />
             </div>
             <button type="submit" class="btn-secondary">Search</button>
         </form>
@@ -36,14 +35,14 @@
             @if (hasSearch)
             {
                 <h2>No wines match "@search"</h2>
-                <p>Try a different name, grape or country.</p>
-                <a asp-action="Index" class="btn-secondary">Show all wines</a>
+                <p>Try a different name, grape or region.</p>
+                <a href="/wines" class="btn-secondary">Show all wines</a>
             }
             else
             {
                 <h2>Our list is being updated</h2>
                 <p>Please check back soon, or contact us for our current portfolio.</p>
-                <a asp-controller="Home" asp-action="Contact" class="btn-secondary">Contact us</a>
+                <a href="/contact" class="btn-secondary">Contact us</a>
             }
         </div>
     }
@@ -53,7 +52,7 @@
             @if (hasSearch)
             {
                 <span>@wines.Count @(wines.Count == 1 ? "result" : "results") for "@search"</span>
-                <a asp-action="Index">Clear search</a>
+                <a href="/wines">Clear search</a>
             }
             else
             {
@@ -64,7 +63,7 @@
         <div class="products">
             @foreach (var wine in wines)
             {
-                <partial name="_WineCard" model="wine" />
+                <partial name="_WineCard" model="new WineCard(wine, 2)" />
             }
         </div>
     }

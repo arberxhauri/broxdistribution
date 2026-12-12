@@ -1,0 +1,39 @@
+@model BroxDistribution.Models.Wine
+@* Trade and SEO details shared by Create and Edit. Every field is optional; empty sections are hidden on the wine page. *@
+<div class="col-md-3">
+    <label asp-for="BottleSizeMl" class="form-label">Bottle size (ml)</label>
+    <input asp-for="BottleSizeMl" class="form-control" placeholder="750" />
+    <span asp-validation-for="BottleSizeMl" class="text-danger small"></span>
+</div>
+<div class="col-md-3">
+    <label asp-for="CaseSize" class="form-label">Bottles per case</label>
+    <input asp-for="CaseSize" class="form-control" placeholder="6" />
+    <span asp-validation-for="CaseSize" class="text-danger small"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="ServingTemperature" class="form-label">Serving temperature</label>
+    <input asp-for="ServingTemperature" class="form-control" placeholder="16–18 °C" />
+    <span asp-validation-for="ServingTemperature" class="text-danger small"></span>
+</div>
+<div class="col-12">
+    <label asp-for="FoodPairing" class="form-label">Food pairing</label>
+    <input asp-for="FoodPairing" class="form-control" placeholder="Grilled red meat, aged cheeses, tomato-based pasta" />
+    <span asp-validation-for="FoodPairing" class="text-danger small"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="Vinification" class="form-label">Vinification</label>
+    <textarea asp-for="Vinification" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Vinification" class="text-danger small"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="Awards" class="form-label">Awards</label>
+    <textarea asp-for="Awards" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Awards" class="text-danger small"></span>
+</div>
+<div class="col-12">
+    <label asp-for="LongDescription" class="form-label">About this wine (long description)</label>
+    <textarea asp-for="LongDescription" class="form-control" rows="8"
+              placeholder="300–500 words: the estate, the vineyard, how the wine is made and who it suits. Markdown: ## heading, **bold**, - list."></textarea>
+    <small class="text-muted">Markdown is supported. HTML is not rendered.</small>
+    <span asp-validation-for="LongDescription" class="text-danger small"></span>
+</div>

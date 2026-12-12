@@ -1,0 +1,23 @@
+@{
+    var trail = ViewData.GetSeo()?.Breadcrumbs ?? Array.Empty<Breadcrumb>();
+}
+@if (trail.Count > 0)
+{
+    <nav class="breadcrumbs container-x" aria-label="Breadcrumb">
+        <ol>
+            <li><a href="/">Home</a></li>
+            @for (var i = 0; i < trail.Count; i++)
+            {
+                var crumb = trail[i];
+                if (i == trail.Count - 1)
+                {
+                    <li><span aria-current="page">@crumb.Name</span></li>
+                }
+                else
+                {
+                    <li><a href="@crumb.Path">@crumb.Name</a></li>
+                }
+            }
+        </ol>
+    </nav>
+}

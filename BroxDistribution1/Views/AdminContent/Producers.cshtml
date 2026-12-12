@@ -1,0 +1,33 @@
+@model IReadOnlyList<ProducerSummary>
+@{
+    ViewData["Title"] = "Producers";
+}
+
+<div class="mb-4">
+    <h1 class="brand-serif">Producers</h1>
+    <p class="text-muted">Producers come from each wine's Brand. Add a description, region and website for their public page.</p>
+</div>
+<partial name="_Flash" />
+
+<div class="glass-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Producer</th><th>Region</th><th>Wines</th><th>Details</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var producer in Model)
+            {
+                <tr>
+                    <td><strong>@producer.Name</strong><br /><small class="text-muted">/producers/@producer.Slug</small></td>
+                    <td>@producer.Region</td>
+                    <td>@producer.Wines.Count</td>
+                    <td>@(string.IsNullOrWhiteSpace(producer.Description) ? "Not written yet" : "Written")</td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-gold btn-sm" href="/admin/content/producers/@producer.Slug">Edit</a>
+                        <a class="btn btn-link btn-sm" href="/producers/@producer.Slug" target="_blank">View</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

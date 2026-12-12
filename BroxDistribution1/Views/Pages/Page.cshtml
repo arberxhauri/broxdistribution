@@ -1,0 +1,35 @@
+@model ResolvedPage
+@{
+    var isService = ViewData["IsService"] is true;
+}
+
+<section class="page-head has-decor">
+    <svg class="decor ring ring-head" aria-hidden="true" focusable="false"><use href="#glass-ring" /></svg>
+    <div class="container-x">
+        <p class="kicker">@(isService ? "Services" : "About")</p>
+        <h1>@Model.Heading</h1>
+    </div>
+</section>
+
+<section class="section section-after-head">
+    <div class="container-x page-body">
+        <div class="prose">
+            @MarkdownRenderer.Render(Model.Body)
+        </div>
+        @if (isService)
+        {
+            <nav class="page-aside" aria-label="Services">
+                <p class="kicker">Our services</p>
+                <ul>
+                    @foreach (var slug in DefaultPageCopy.ServiceSlugs)
+                    {
+                        var copy = DefaultPageCopy.Services[slug];
+                        <li><a href="@copy.Path" aria-current="@(copy.Path == Model.Copy.Path ? "page" : null)">@copy.Heading</a></li>
+                    }
+                </ul>
+            </nav>
+        }
+    </div>
+</section>
+
+<partial name="_TradeCta" />

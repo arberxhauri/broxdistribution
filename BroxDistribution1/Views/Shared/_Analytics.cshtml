@@ -1,0 +1,29 @@
+@using Microsoft.Extensions.Options
+@inject IOptions<AnalyticsOptions> AnalyticsOptions
+@{
+    var analytics = AnalyticsOptions.Value;
+}
+@* Loaded only when a provider is configured (Analytics:Provider = ga4 | plausible | umami). *@
+@if (analytics.IsEnabled)
+{
+    switch (analytics.NormalisedProvider)
+    {
+        case "ga4":
+            <script async src="https://www.googletagmanager.com/gtag/js?id=@Uri.EscapeDataString(analytics.SiteId!)"></script>
+            <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){ dataLayer.push(arguments); }
+                gtag("js", new Date());
+                gtag("config", @Json.Serialize(analytics.SiteId));
+            </script>
+            break;
+        case "plausible":
+            <script defer data-domain="@analytics.Domain" src="@(analytics.ScriptUrl ?? "https://plausible.io/js/script.js")"></script>
+            <script>window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };</script>
+            break;
+        case "umami":
+            <script defer src="@analytics.ScriptUrl" data-website-id="@analytics.SiteId"></script>
+            break;
+    }
+    <script src="~/js/analytics.js" asp-append-version="true" defer></script>
+}

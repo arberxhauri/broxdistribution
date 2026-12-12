@@ -1,0 +1,20 @@
+@using Microsoft.Extensions.Options
+@inject ISiteUrls SiteUrls
+@inject IOptions<BusinessOptions> Business
+@{
+    var seo = ViewData.GetSeo();
+    var blocks = new List<object> { StructuredData.Business(Business.Value, SiteUrls) };
+    if (seo is not null)
+    {
+        blocks.AddRange(seo.JsonLd);
+        if (seo.Breadcrumbs.Count > 0 && !seo.NoIndex)
+        {
+            blocks.Add(StructuredData.Breadcrumbs(seo.Breadcrumbs, SiteUrls));
+        }
+    }
+}
+@foreach (var block in blocks)
+{
+    @* Serialize escapes < and >, so the JSON cannot close this script element. *@
+    <script type="application/ld+json">@Html.Raw(StructuredData.Serialize(block))</script>
+}

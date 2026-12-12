@@ -1,0 +1,79 @@
+/* Styles for the SEO pages: breadcrumbs, hero H1 + tagline, producer/guide lists,
+   page bodies, footer columns. Uses the tokens defined in brox.css. */
+
+/* Breadcrumbs */
+.brox .breadcrumbs { padding-top: 20px; font-size: 0.8125rem; color: var(--muted); position: relative; z-index: 1; }
+.brox .breadcrumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0; }
+.brox .breadcrumbs li + li::before { content: "›"; margin: 0 10px; color: var(--placeholder); }
+.brox .breadcrumbs a { border-bottom: 1px solid transparent; }
+.brox .breadcrumbs a:hover { color: var(--ink); border-bottom-color: currentColor; }
+.brox .breadcrumbs [aria-current] { color: var(--ink); }
+.brox .breadcrumbs + .page-head,
+.brox .breadcrumbs + .detail,
+.brox .breadcrumbs + .simple-page { padding-top: clamp(24px, 3vw, 40px); }
+
+/* Home hero: the H1 says what we do; the brand line sits under it as a styled tagline. */
+.brox .hero h1.hero-title-seo { font-size: clamp(2.2rem, 4.4vw, 3.6rem); max-width: 15em; margin-bottom: 14px; }
+.brox .hero-tagline {
+    font-family: var(--font-serif);
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    line-height: 1.15;
+    color: var(--hero-ink);
+    margin: 0 0 22px;
+}
+.brox .hero-tagline em {
+    font-style: italic;
+    background: linear-gradient(100deg, #f7d9b4 0%, #e88a5e 45%, #c33a4c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Service tiles are links now */
+.brox a.service { display: block; transition: background-color 0.2s ease; }
+.brox a.service:hover h3 { color: var(--accent-text); }
+
+/* Producer and guide lists */
+.brox .producer-list,
+.brox .guide-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); border-top: 1px solid var(--line); }
+.brox .producer-list li,
+.brox .guide-list li { border-bottom: 1px solid var(--line); }
+.brox .producer-list a,
+.brox .guide-list a { display: block; padding: 28px 24px 28px 0; height: 100%; }
+.brox .producer-list h2,
+.brox .producer-list h3,
+.brox .guide-list h2 { font-size: 1.5rem; margin-bottom: 6px; }
+.brox .producer-list span,
+.brox .guide-list p { color: var(--muted); font-size: 0.9375rem; }
+.brox .producer-list a:hover h2,
+.brox .producer-list a:hover h3,
+.brox .guide-list a:hover h2 { color: var(--accent-text); }
+
+/* Editable page bodies (Markdown) */
+.brox .prose h2 { font-size: clamp(1.5rem, 2.2vw, 1.9rem); margin: 40px 0 14px; }
+.brox .prose h3 { margin: 28px 0 10px; }
+.brox .prose p + p, .brox .prose ul, .brox .prose ol { margin-top: 14px; }
+.brox .prose ul, .brox .prose ol { color: var(--muted); padding-left: 1.2em; }
+.brox .prose li + li { margin-top: 6px; }
+.brox .prose a { border-bottom: 1px solid currentColor; }
+.brox .prose strong { color: var(--ink); font-weight: 600; }
+.brox .lead.prose p { color: inherit; }
+.brox .page-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 64px; align-items: start; }
+.brox .page-body:not(:has(.page-aside)) { grid-template-columns: minmax(0, 1fr); }
+.brox .page-aside { border-top: 1px solid var(--ink); padding-top: 20px; position: sticky; top: calc(var(--nav-height) + 24px); }
+.brox .page-aside ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.brox .page-aside a[aria-current="page"] { color: var(--accent-text); }
+@media (max-width: 899.98px) { .brox .page-body { grid-template-columns: 1fr; gap: 40px; } .brox .page-aside { position: static; } }
+
+.brox .detail-brand a { font-weight: inherit; }
+.brox .facts dd a { border-bottom: 1px solid currentColor; }
+
+/* Footer: four columns and the registration line */
+.brox .footer-top { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; }
+.brox address.footer-links { font-style: normal; }
+.brox .footer-bottom a[href="/privacy"] { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 899.98px) { .brox .footer-top { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 479.98px) { .brox .footer-top { grid-template-columns: 1fr; } }
+
+/* Related wines follow the wine detail directly */
+.brox .detail + .section { padding-top: clamp(24px, 3vw, 40px); }

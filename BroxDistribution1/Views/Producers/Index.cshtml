@@ -1,0 +1,37 @@
+@model IReadOnlyList<ProducerSummary>
+
+<section class="page-head has-decor">
+    <svg class="decor vine vine-head" aria-hidden="true" focusable="false"><use href="#vine" /></svg>
+    <div class="container-x">
+        <p class="kicker">Producers</p>
+        <h1>Our Italian Wine Producers</h1>
+        <p class="lead">The family estates we represent in the UK. Each producer page lists the wines we can supply.</p>
+    </div>
+</section>
+
+<section class="section section-after-head">
+    <div class="container-x">
+        @if (Model.Count == 0)
+        {
+            <div class="empty">
+                <h2>Our producer list is being updated</h2>
+                <p>Contact us for our current portfolio.</p>
+                <a href="/contact" class="btn-secondary">Contact us</a>
+            </div>
+        }
+        else
+        {
+            <ul class="producer-list">
+                @foreach (var producer in Model)
+                {
+                    <li>
+                        <a href="/producers/@producer.Slug">
+                            <h2>@producer.Name</h2>
+                            <span>@(producer.Region ?? "Italy") · @producer.Wines.Count @(producer.Wines.Count == 1 ? "wine" : "wines")</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</section>
