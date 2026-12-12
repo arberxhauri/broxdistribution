@@ -1,15 +1,15 @@
 /* ---------- Home hero: arch photo beside the copy ----------
-   Colours are fixed, not theme-dependent, so the hero reads the same in light and dark mode.
+   Colours come from the site's theme tokens, so the hero follows light and dark mode.
    Motion is CSS only. Everything is visible at rest; animations only add movement, and
    prefers-reduced-motion switches them all off. */
 
 .brox .hero-a {
-    --hero-a-bg: #f5f3ef;
-    --hero-a-ink: #141414;
-    --hero-a-muted: #4a4742;
+    --hero-a-bg: var(--stone);
+    --hero-a-ink: var(--ink);
+    --hero-a-muted: var(--muted);
     --hero-a-accent: #d2400a;
-    --hero-a-accent-text: #b03508;
-    --hero-a-line: #e4e1db;
+    --hero-a-accent-text: var(--accent-text);
+    --hero-a-line: var(--line);
     --hero-a-arch-radius: 360px 360px 24px 24px;
     --hero-a-offset: 22px;
     position: relative;
